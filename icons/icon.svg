@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><style>.bg{fill:#75173a}.leaf{fill:#ffc933;stroke:#2a0c18}.in{fill:#3a0a1c}.eye{fill:#fffaf2}.pup{fill:#e8323a}.vein{stroke:#b8862a}@media (prefers-color-scheme:dark){.bg{fill:#170a12}.leaf{fill:#f0a840;stroke:#0a0306}.in{fill:#2a0f10}.eye{fill:#fff0a0}.pup{fill:#ff5a3a}.vein{stroke:#9a6420}}</style><rect class="bg" width="64" height="64" rx="14"/><g transform="translate(32 58.5) scale(.252)">
+    <path class="leaf" stroke-width="5.5" stroke-linejoin="round" d="M-24 0L24 0L27-14C54-22 62-54 53-84C46-114 17-140 0-198C-17-140-46-114-53-84C-62-54-54-22-27-14Z"/>
+    <path class="in" transform="translate(0 -14) scale(.68)" d="M-24 0L24 0L27-14C54-22 62-54 53-84C46-114 17-140 0-198C-17-140-46-114-53-84C-62-54-54-22-27-14Z"/>
+    <path class="vein" fill="none" stroke-width="5" stroke-linecap="round" d="M0-150L0-70M0-128C-12-128-20-120-22-108M0-128C12-128 20-120 22-108"/>
+  </g>
+  <path class="eye" d="M22.300 35.200C23.800 31.600 27.300 30.400 30.200 32.400C28.900 35.600 25.400 36.700 22.300 35.200Z"/>
+  <path class="eye" d="M41.700 35.200C40.200 31.600 36.700 30.400 33.800 32.400C35.100 35.600 38.600 36.700 41.700 35.200Z"/>
+  <circle class="pup" cx="27" cy="33.700" r="1.500"/><circle class="pup" cx="37" cy="33.700" r="1.500"/>
+  <path class="leaf" stroke-width="1" stroke-linejoin="round" d="M23 54L32 47.500L41 54Z"/>
+  <path class="leaf" stroke-width="1" d="M26.500 54L37.500 54L37.500 58L26.500 58Z"/>
+  <path class="in" d="M30.600 54.800L33.400 54.800L33.400 58L30.600 58Z"/></svg>

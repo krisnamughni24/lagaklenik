@@ -1,0 +1,16 @@
+{
+  "name": "Laga Klenik",
+  "short_name": "Laga Klenik",
+  "description": "Lane-battle strategy game with wayang puppets and Indonesian folk spirits.",
+  "lang": "id",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#75173a",
+  "theme_color": "#75173a",
+  "icons": [
+    {"src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml"},
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

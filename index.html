@@ -1,0 +1,1325 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Laga Klenik</title>
+<meta name="claude:search" content="Laga Klenik is an Indonesian-language browser strategy game: a long one-lane tug-of-war auto-battler staged as a wayang shadow-puppet show. The player picks twelve of thirty-two spirits from Indonesian folklore, two spells and a charm, then plays a twelve-night story, quick matches, a survive-until-dawn mode or two players on one keyboard. Painted puppets on white cloth in light mode, silhouettes on a lit screen in dark mode.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#75173a" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#170a12" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@500;700;800&family=Rakkas&display=swap">
+<style>
+/* VOICE occasion: an eerie, warm night show with a sly grin
+   IDEA the page is a wayang stage for folk ghosts: cloth screen, black and white poleng hem, banana trunk
+   PICTURE the live battle on the kelir, always running, in a different haunted place each night
+   COLOUR rose-wine ground, jasmine white, brass; at night near-black wine and lamp light tinted by the place
+   TYPE Rakkas for names, Alegreya Sans for everything read
+   LAYOUT stage on top, puppets to pick below; phones get four cards a row */
+:root{color-scheme:light dark;--bg:light-dark(#75173a,#170a12);--bg2:light-dark(#581029,#29121d);--on:light-dark(#fff6ea,#ffe0b4);--card:light-dark(#fffaf2,#e0a04c);--off:light-dark(#e8cfc6,#a06c35);--cink:light-dark(#2a0c18,#1d0a08);--soft:light-dark(#7a4452,#4a2110);--brass:light-dark(#ffc933,#f0a840);--sheet:light-dark(#fffaf2,#24101a);--sink:light-dark(#2a0c18,#ffe6c2);--line:light-dark(#e6ccc4,#532a3a);--red:light-dark(#e8323a,#d63a24);--blue:light-dark(#3c8ce0,#3b8fd4);--port:light-dark(#f1e2d6,#e0a04c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root:root[data-side=dalang]{color-scheme:light}:root:root[data-side=bayangan]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--on);font:500 16px/1.4 "Alegreya Sans",Candara,"Segoe UI",sans-serif;overflow:hidden;display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,h4,p,ul{margin:0}h1,h2,h3{font-family:Rakkas,Georgia,serif;font-weight:400;line-height:1.05;text-wrap:balance}
+button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="menu">
+<style>
+#top{flex:none;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) auto;gap:14px;align-items:center;padding:8px max(14px,1.5vw)}
+.menu #top{display:none}
+.side p{display:flex;justify-content:space-between;gap:8px;font-weight:700;line-height:1.2;white-space:nowrap}
+.side p span:first-child{overflow:hidden;text-overflow:ellipsis}
+.hp{--p:1;height:12px;margin-top:4px;border-radius:7px;background:var(--bg2);box-shadow:inset 0 0 0 2px var(--on);overflow:hidden;padding:2px}
+.hp::before{content:"";display:block;height:100%;border-radius:5px;background:var(--red);transform:scaleX(var(--p));transform-origin:0 0}
+.side.r .hp::before{background:var(--blue);transform-origin:100% 0}.side.r p{flex-direction:row-reverse}
+.mid{text-align:center;white-space:nowrap;line-height:1.05}#time{font:400 26px/1 Rakkas,Georgia,serif;font-variant-numeric:tabular-nums}#pathet{font-size:14px;font-weight:700}
+.tools{display:flex;gap:6px}.tools button{width:44px;height:44px;border-radius:10px;background:var(--bg2);font-weight:800;display:grid;place-items:center}.tools svg{width:22px;height:22px;fill:currentColor}.tools button:hover{background:var(--brass);color:#2a120c}
+#stage{flex:1 1 0;min-height:120px;position:relative}#cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+#info{flex:none;min-height:30px;padding:5px max(14px,1.5vw) 0;font-size:15px;font-weight:700;line-height:1.3}
+.menu #info{display:none}
+@media(max-width:640px){#top{gap:10px;padding:6px 10px}.tools button:not(#bpause){display:none}#info{min-height:44px;padding:4px 10px 0}}
+</style>
+<header id="top">
+  <div class="side"><p><span id="tn0">Kamu</span><span id="hn0">100%</span></p><div class="hp" id="hp0" role="meter" aria-label="Gunungan merah" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"></div></div>
+  <div class="mid"><div id="time">0:00</div><div id="pathet">Pathet Nem</div></div>
+  <div class="side r"><p><span id="tn1">Lawan</span><span id="hn1">100%</span></p><div class="hp" id="hp1" role="meter" aria-label="Gunungan biru" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100"></div></div>
+  <div class="tools"><button id="bspeed" data-do="speed" aria-label="Ubah kecepatan">1×</button><button id="bsound" data-do="sound"></button><button id="bside" data-do="side"></button><button id="bpause" aria-label="Jeda"></button></div>
+</header>
+<main id="stage"><canvas id="cv" role="img" aria-label="Panggung wayang dengan dua kubu yang sedang bertempur"></canvas></main>
+<p id="info" role="status"></p>
+<style>
+#panel{flex:none;padding:8px max(14px,1.5vw) 14px}
+.coin{width:15px;height:15px;flex:none;fill:light-dark(#f2b50f,#ffd35c);stroke:light-dark(#7a4a00,#4e2208);stroke-width:1.6}.coin rect{fill:light-dark(#fffaf0,#e59a3c)}
+.pad{display:grid;grid-template-columns:232px minmax(0,1fr);gap:10px}
+.purse{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.gold{grid-column:1/-1;display:flex;align-items:center;gap:8px;white-space:nowrap}.gold .coin{width:26px;height:26px}.gold b{font:400 34px/1 Rakkas,Georgia,serif;font-variant-numeric:tabular-nums}.gold span{margin-left:auto;font-weight:700}
+.up,.card{--p:0;position:relative;overflow:hidden;border-radius:9px;color:var(--cink);text-align:left}
+.up{background:color-mix(in srgb,var(--brass) 62%,var(--bg2));min-height:46px;padding:4px 10px;line-height:1.15}
+.up>i{position:absolute;inset:0;background:var(--brass);transform:scaleX(var(--p));transform-origin:0 0}.up>span,.up>kbd{position:relative}.up .nm{display:block;font-weight:800}.up .pr{font-size:14px;font-weight:700}.up.aji{background:color-mix(in srgb,light-dark(#c9a2e0,#9a62b8) 60%,var(--bg2))}.up.aji>i{background:light-dark(#dcb8f0,#b884d0)}
+.cards{display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));gap:6px}
+.card{background:var(--off);display:grid;grid-template-columns:58px minmax(0,1fr);grid-template-rows:1fr 1fr;align-items:center;column-gap:4px;height:68px;padding:3px 6px 6px 3px}
+.card.ok{background:var(--card)}.card:hover{filter:brightness(1.06)}
+.card canvas{grid-row:1/3;width:58px;height:56px}.card:not(.ok) canvas{opacity:.62}
+.card .nm{align-self:end;font-weight:800;line-height:1.05}.card .pr{align-self:start;display:flex;align-items:center;gap:4px;font-weight:800}.card small{font-size:13px;font-weight:700;color:var(--soft);margin-left:2px}
+.card>i{position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--red);transform:scaleX(var(--p));transform-origin:0 0}.t1 .card>i{background:var(--blue)}.card.ok>i{background:light-dark(#3f8f3a,#4b5d12)}
+kbd{position:absolute!important;right:5px;top:3px;font:800 13px/1 "Alegreya Sans",sans-serif;color:var(--soft)}
+@media(hover:none){kbd{display:none}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}.two .pad{grid-template-columns:minmax(0,1fr)}.two .purse{grid-template-columns:repeat(4,minmax(0,1fr))}.two .gold b{font-size:26px}.two .up{padding:4px 8px}.two .up .nm{font-size:14px;white-space:nowrap}.two .up .pr{font-size:13px}.two .up kbd{top:auto;bottom:5px}
+.two .card{grid-template-columns:minmax(0,1fr);grid-template-rows:46px auto;height:72px;padding:3px 4px 7px;justify-items:center}.two .card canvas{grid-row:1;width:100%;height:46px}.two .card .nm,.two .card small{display:none}
+@media(max-width:1040px){.one .pad{grid-template-columns:minmax(0,1fr)}.one .purse{grid-template-columns:auto repeat(4,minmax(0,1fr));align-items:center;column-gap:8px}.one .gold{grid-column:auto;min-width:150px}
+.one .card{grid-template-columns:minmax(0,1fr);grid-template-rows:44px auto auto;height:88px;padding:3px 6px 7px;justify-items:center;text-align:center}.one .card canvas{grid-row:1;width:100%;height:44px}.one .card .nm{font-size:15px;white-space:nowrap}}
+@media(max-width:640px){#panel{padding:6px 10px 10px}.one .cards{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.one .card{height:80px;grid-template-rows:38px auto auto;padding:2px 3px 6px}.one .card canvas{height:38px}.one .card .nm{font-size:13px}.one .card .pr{font-size:15px}
+.one .purse{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.one .gold{grid-column:1/-1}.one .gold b{font-size:28px}.one .up{padding:4px 7px}.one .up .nm{font-size:14px;white-space:nowrap}.one .up .pr{font-size:13px}
+.two{gap:8px}.two .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.two .purse{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}.two .gold b{font-size:24px}.two .up .nm{font-size:13px}.two .up{padding:3px 4px}.two .card{height:60px;grid-template-rows:34px auto}.two .card canvas{height:34px}}
+@media(max-height:560px){#info{min-height:22px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.one .cards{grid-template-columns:repeat(12,minmax(0,1fr))}.one .card{height:58px;grid-template-columns:minmax(0,1fr);grid-template-rows:34px auto;justify-items:center;padding:2px 2px 6px}.one .card canvas{grid-row:1;width:100%;height:34px}.one .card .nm,.one .card small{display:none}.one .pad{grid-template-columns:minmax(0,1fr)}.one .purse{grid-template-columns:auto repeat(4,minmax(0,1fr))}.one .gold{grid-column:auto}}
+.start{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:12px 44px;align-items:center;padding-block:18px 20px!important;max-width:1280px;margin:0 auto;width:100%}
+.intro h1{font-size:clamp(44px,6.4vw,80px);letter-spacing:-.01em}.intro p{margin-top:8px;max-width:46ch}.intro .lead{font-size:17px}.intro .rec{font-weight:700;border-top:2px solid color-mix(in srgb,var(--on) 35%,transparent);padding-top:8px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--bg2);border-radius:11px;padding:4px;gap:4px}.seg button{min-height:44px;border-radius:8px;font-weight:700;padding:0 4px;line-height:1.1}.seg button:hover{background:color-mix(in srgb,var(--on) 14%,transparent)}.seg [aria-checked=true],.seg [aria-checked=true]:hover{background:var(--card);color:var(--cink)}
+#sub{min-height:196px;margin-top:8px;display:grid;align-content:start;gap:6px}.row{display:grid;grid-template-columns:58px minmax(0,1fr);align-items:center;font-weight:800}.row .seg button{min-height:40px}.hint{font-size:15px;line-height:1.3}#rtem{grid-auto-columns:auto;overflow-x:auto;justify-content:start;scrollbar-width:none}#rtem button{padding:0 14px;white-space:nowrap;min-width:max-content}
+.strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:3px 3px 10px;scrollbar-width:thin;scrollbar-color:var(--brass) var(--bg2)}
+.strip button{flex:0 0 148px;scroll-snap-align:start;min-height:172px;border-radius:11px;background:var(--bg2);text-align:left;padding:10px 12px;display:grid;grid-template-columns:auto minmax(0,1fr);align-content:space-between;line-height:1.15}.strip canvas{width:100%;height:74px}.strip button:disabled canvas{opacity:.35}.strip span,.strip em{grid-column:1/-1}.strip b{font:400 26px/1 Rakkas,Georgia,serif}.strip span{font-weight:800}.strip em{font-style:normal;font-size:13px}
+.strip [aria-checked=true]{background:var(--card);color:var(--cink)}.strip button:disabled{opacity:.5;cursor:not-allowed}.strip button:not(:disabled):hover{box-shadow:inset 0 0 0 2px var(--brass)}
+.fl{display:inline-flex;gap:3px}.fl svg{width:20px;height:20px;fill:color-mix(in srgb,currentColor 22%,transparent)}.fl svg.on{fill:light-dark(#fffdf6,#fff0cf);stroke:light-dark(#b8336a,#7a2348);stroke-width:1.1}.fl svg.on circle{fill:var(--brass);stroke:none}
+.go{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.main,.sub{min-height:48px;border-radius:11px;padding:6px 20px;font-weight:800}.main{background:var(--brass);color:#2a0c18;font:400 24px/1 Rakkas,Georgia,serif;flex:1 1 180px}.main:hover{filter:brightness(1.08)}.sub{box-shadow:inset 0 0 0 2px currentColor;flex:1 1 auto}.sub:hover{background:color-mix(in srgb,currentColor 12%,transparent)}
+@media(max-width:860px){.start{grid-template-columns:minmax(0,1fr);gap:10px;padding-block:12px 14px!important}.intro h1{font-size:44px}.intro p{margin-top:4px;max-width:none}.intro .lead{display:none}.intro .rec{font-size:15px;border:0;padding:0}.go{margin-top:6px}}
+@media(max-width:600px){#rmode{grid-auto-flow:row;grid-template-columns:repeat(6,minmax(0,1fr))}#rmode button{grid-column:span 2;min-height:40px}#rmode button:nth-child(n+4){grid-column:span 3}.row{grid-template-columns:57px minmax(0,1fr)}.row .seg button{font-size:15px}#sub{min-height:184px}.strip button{flex-basis:128px;min-height:152px;padding:8px 10px}.strip canvas{height:60px}.go .sub{flex:1 1 40%;padding:6px 8px}.intro h1{font-size:40px}}
+@media(max-height:560px){.start{padding-block:6px!important;gap:6px 24px;grid-template-columns:minmax(0,.7fr) minmax(0,1.6fr)}.intro .lead,.intro .rec,.hint{display:none}.intro h1{font-size:36px}#sub{min-height:0}.strip button{min-height:64px}.strip em,.strip canvas{display:none}.strip b{font-size:18px}.row:nth-of-type(3){display:none}}
+.night .side.r .hp::before{background:var(--brass)}
+</style>
+<section id="panel" class="start"><div class="intro"><h1>Laga Klenik</h1></div></section>
+<style>
+#ov{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:14px;background:light-dark(rgba(50,6,24,.6),rgba(6,2,4,.7))}
+.sheet{width:min(720px,100%);max-height:100%;overflow:auto;background:var(--sheet);color:var(--sink);border-radius:16px;padding:24px clamp(18px,4vw,34px);box-shadow:0 0 0 5px var(--brass)}
+.sheet h2{font-size:clamp(32px,6vw,46px)}.sheet h3{font-size:26px;margin:20px 0 8px}.sheet p{margin-top:8px}.sheet ul{padding-left:20px;margin-top:10px;display:grid;gap:6px}
+.col{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}.sheet .main{flex:1 1 100%}
+.sheet table{width:100%;border-collapse:collapse;margin-top:14px}.sheet th,.sheet td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right}.sheet td:first-child{text-align:left}.sheet td{font-variant-numeric:tabular-nums}
+.sheet .seg{margin-top:12px;background:color-mix(in srgb,var(--sink) 12%,transparent)}.sheet .seg [aria-checked=true],.sheet .seg [aria-checked=true]:hover{background:var(--bg);color:var(--on)}:root .sheet .seg button:hover{background:color-mix(in srgb,var(--sink) 12%,transparent)}
+.no{font-weight:800;margin:0!important}.tale{font-size:19px;line-height:1.45;max-width:52ch}.faces{display:flex;flex-wrap:wrap;gap:10px}.faces figure{margin:0;width:78px;text-align:center;font-size:14px;line-height:1.15;font-weight:700}.faces canvas,.won canvas{width:78px;height:78px;border-radius:10px;background:var(--port);display:block;margin-bottom:4px}.faces .bos canvas{box-shadow:0 0 0 3px var(--red)}
+.pool{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-top:12px}@media(max-width:600px){.pool{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.pool .nm{font-size:13px}.pool .pr{font-size:13px}}.tok{border-radius:10px;padding:5px 4px 7px;text-align:center;line-height:1.15;box-shadow:inset 0 0 0 1px var(--line)}.tok canvas{width:100%;height:64px;border-radius:7px;background:var(--port);margin-bottom:4px;opacity:.5}.tok .nm{display:block;font-weight:800;font-size:15px}.tok .pr{font-size:14px}.tok[aria-pressed=true]{background:var(--brass);color:#2a0c18;box-shadow:none}.tok[aria-pressed=true] canvas{opacity:1}.tok:disabled{cursor:not-allowed}.tok:disabled canvas{opacity:.14}.tok:not(:disabled):hover{box-shadow:inset 0 0 0 2px var(--brass)}
+.spells{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:8px}.sp{text-align:left;padding:9px 12px;font-size:15px}.sp .nm{font-size:17px;margin-bottom:2px}.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.chip{min-height:44px;padding:0 16px;border-radius:22px;font-weight:800;background:color-mix(in srgb,var(--sink) 12%,transparent)}.chip:hover{background:var(--brass);color:#2a0c18}
+.dock{position:sticky;bottom:-24px;margin:20px calc(-1*clamp(18px,4vw,34px)) -24px;padding:12px clamp(18px,4vw,34px) 16px;background:var(--sheet);border-top:2px solid var(--line);display:flex;align-items:center;gap:14px}.dock .main{flex:0 0 auto!important}#cnt{flex:1;margin:0!important;min-height:2.8em;font-weight:700;font-size:15px;line-height:1.35;display:flex;align-items:center}
+.won{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin-top:12px}.won .fl svg{width:44px;height:44px}.won figure{margin:0;display:flex;gap:12px;align-items:center;flex:1 1 280px}.won canvas{flex:none;margin:0}.sheet dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px}.sheet dt{font-weight:800}.sheet dd{margin:0}.foot{font-size:14px}.from{font-size:14px!important;font-weight:700;color:light-dark(#a02a50,#f0a840)}
+.sheet .seg+.list{margin-top:18px}.list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(290px,100%),1fr));gap:12px 22px}.list article{display:grid;grid-template-columns:74px minmax(0,1fr);gap:10px;align-items:start}.list canvas{width:74px;height:74px;border-radius:10px;background:var(--port)}.list h4{font-size:18px;line-height:1.2}.list h4 span{font-size:14px;font-weight:500;white-space:nowrap}.list p{margin-top:2px;font-size:15px;line-height:1.35}.list .st{font-weight:700;font-size:14px}
+</style>
+<div id="ov" hidden></div>
+<script>
+{
+// ---------- Battle simulation (pure logic, no DOM) ----------
+// LANE stretches the field, MUL multiplies every summon; gold values below stay per card
+const LANE = 4, MUL = 4, SEG = 1200, WORLD = SEG * LANE, DEPTH = 120, STEP = 1 / 30, CAP = 85 * MUL, BASE_X = 62, BASE_HP = 2600 * MUL, MARCH = 1.5;
+
+// tag = what the spirit counts as; vs = damage multipliers against tags; el = element
+const U = {
+  tuyul:    {n:'Tuyul', cost:25, count:6, hp:30, dmg:5, cd:.7, range:15, spd:66, r:7, tag:'kecil', steal:1, vs:{jauh:1.3}, asal:'Jawa', note:'Gerombolan bocah botak. Tiap pukulan mencuri 1 emas lawan.', lore:'Makhluk kecil berkepala gundul yang konon dipelihara orang untuk mencuri uang tetangga.'},
+  jenglot:  {n:'Jenglot', cost:45, count:4, hp:44, dmg:8, cd:.6, range:14, spd:58, r:6, tag:'kecil', leech:.5, vs:{besar:1.9}, asal:'Jawa, Bali, Kalimantan', note:'Kecil dan haus darah. Gigitannya memulihkan diri dan menyiksa yang besar.', lore:'Sosok mungil mirip boneka kering berambut panjang, dipercaya menyimpan daya gaib.'},
+  pocong:   {n:'Pocong', cost:45, count:3, hp:92, dmg:10, cd:1, range:18, spd:40, r:9, tag:'arwah', rise:.5, vs:{kecil:1.2}, asal:'Jawa', note:'Garis depan murah. Sekali roboh, ia bangkit lagi dengan separuh nyawa.', lore:'Arwah berkain kafan yang melompat karena ikatannya belum dilepas.'},
+  api:      {n:'Banaspati', cost:60, count:2, hp:46, dmg:58, cd:1, range:16, spd:84, r:9, tag:'kecil', boom:52, el:'api', vs:{besar:.7, pusaka:1.2}, asal:'Jawa, Kalimantan', note:'Kepala api yang meledak di tengah kerumunan.', lore:'Bola api berwajah yang melayang di tempat sunyi dan mengejar orang lewat.'},
+  kunti:    {n:'Kuntilanak', cost:70, count:2, hp:50, dmg:13, cd:1.3, range:200, spd:46, r:8, tag:'jauh', air:1, shot:'jerit', slow:1.3, vs:{terbang:2}, asal:'Jawa, Sumatra, Kalimantan', note:'Tawanya menyerang dari jauh, melambatkan, dan menjangkau yang terbang.', lore:'Perempuan bergaun putih berambut panjang. Makin pelan tawanya, konon makin dekat ia berada.'},
+  sundel:   {n:'Sundel Bolong', cost:80, count:1, hp:215, dmg:24, cd:.55, range:20, spd:78, r:9, tag:'arwah', hunt:1, dodge:.25, vs:{jauh:2, arwah:1.1}, asal:'Jawa', note:'Menyelinap memburu penyerang jauh. Seperempat serangan lewat begitu saja di lubang punggungnya.', lore:'Arwah perempuan dengan lubang di punggung yang ditutupi rambut panjang.'},
+  jelang:   {n:'Jelangkung', cost:85, count:1, hp:120, dmg:0, cd:1, range:0, spd:40, r:9, tag:'jauh', summon:4.2, vs:{}, asal:'Jawa', note:'Tidak menyerang. Terus memanggil arwah liar selama masih berdiri.', lore:'Boneka batok kelapa dan bambu untuk permainan memanggil arwah.'},
+  santet:   {n:'Dukun Santet', cost:90, count:1, hp:78, dmg:6, cd:1.7, range:235, spd:36, r:9, tag:'jauh', air:1, shot:'jarum', dot:17, vs:{}, asal:'Jawa', note:'Jarum kirimannya menggerogoti nyawa pelan-pelan. Ampuh untuk raksasa.', lore:'Orang berilmu hitam yang mengirim sakit dari jauh lewat boneka dan benda tajam.'},
+  kunci:    {n:'Juru Kunci', cost:85, count:1, hp:100, dmg:21, cd:1, range:150, spd:42, r:8, tag:'jauh', heal:1, vs:{}, asal:'Jawa', note:'Tidak menyerang. Asap kemenyannya memulihkan kawan di sekitarnya.', lore:'Penjaga makam keramat. Dialah manusia yang paling paham adat para penunggu.'},
+  babi:     {n:'Babi Ngepet', cost:95, count:2, hp:165, dmg:17, cd:.9, range:22, spd:90, r:13, tag:'besar', charge:1, loot:2, vs:{jauh:1.4, kecil:1.2}, asal:'Jawa', note:'Menyeruduk sampai terpental. Tiap serangan membawa pulang 2 emas.', lore:'Manusia yang berubah menjadi babi hutan demi pesugihan, sementara kawannya menjaga nyala lilin.'},
+  parakang: {n:'Parakang', cost:105, count:1, hp:320, dmg:27, cd:.85, range:20, spd:58, r:13, tag:'arwah', leech:.45, vs:{arwah:1.25}, asal:'Sulawesi Selatan', note:'Petarung ulet. Separuh luka yang ia buat kembali menjadi nyawanya.', lore:'Dalam cerita Bugis dan Makassar, manusia berilmu yang malamnya berganti wujud dan menghisap daya hidup.'},
+  wewe:     {n:'Wewe Gombel', cost:115, count:1, hp:290, dmg:20, cd:1.1, range:26, spd:40, r:13, tag:'arwah', hook:5, vs:{kecil:1.3}, asal:'Semarang, Jawa Tengah', note:'Menculik satu lawan dari barisan belakang ke hadapannya.', lore:'Arwah perempuan tua yang konon membawa anak terlantar, lalu merawatnya sampai orang tuanya sadar.'},
+  cindaku:  {n:'Cindaku', cost:125, count:1, hp:330, dmg:33, cd:.7, range:22, spd:88, r:13, tag:'besar', charge:1, vs:{jauh:1.5, arwah:1.1}, asal:'Kerinci, Jambi', note:'Manusia harimau. Terkaman pertamanya tiga kali lipat.', lore:'Manusia setengah harimau dari Kerinci yang menjaga janji antara manusia dan rimba.'},
+  kuyang:   {n:'Kuyang', cost:140, count:1, hp:178, dmg:25, cd:1, range:26, spd:92, r:12, tag:'terbang', air:1, fly:1, leech:.35, splash:18, vs:{jauh:.9}, asal:'Kalimantan', note:'Kepala terbang. Hanya bisa dikenai serangan jauh dan sesama yang terbang.', lore:'Perempuan berilmu yang kepalanya lepas dan terbang pada malam hari.'},
+  leak:     {n:'Leak', cost:145, count:1, hp:100, dmg:27, cd:1.75, range:190, spd:38, r:10, tag:'jauh', air:1, shot:'api', splash:44, el:'api', vs:{kecil:1.5, arwah:1.1}, asal:'Bali', note:'Melempar bola api yang membakar kerumunan.', lore:'Orang berilmu yang malamnya berubah rupa, sering terlihat sebagai nyala api.'},
+  suanggi:  {n:'Suanggi', cost:175, count:1, hp:135, dmg:15, cd:1.4, range:180, spd:38, r:10, tag:'jauh', air:1, shot:'mata', possess:7.5, vs:{}, asal:'Maluku, NTT, Papua', note:'Merasuki satu lawan sehingga berbalik membelamu selama 7 detik.', lore:'Sosok pembawa celaka dalam cerita Indonesia timur, kadang berwujud burung hantu.'},
+  gender:   {n:'Genderuwo', cost:225, count:1, hp:800, dmg:46, cd:1.5, range:34, spd:33, r:21, tag:'besar', splash:34, stun:.45, vs:{pusaka:1.3}, asal:'Jawa', note:'Raksasa berbulu. Hantamannya kena beberapa lawan dan membuat pusing.', lore:'Makhluk besar berbulu hitam penunggu pohon rindang dan bangunan tua.'},
+  begu:     {n:'Begu Ganjang', cost:240, count:1, hp:470, dmg:30, cd:1.15, range:44, spd:34, r:14, tag:'besar', grow:1, splash:26, vs:{}, asal:'Tanah Batak, Sumatra Utara', note:'Terus meninggi selama hidup. Makin lama dibiarkan, makin kuat.', lore:'Hantu panjang yang makin dilihat makin tinggi.'},
+  ijo:      {n:'Buto Ijo', cost:330, count:1, hp:1380, dmg:70, cd:1.7, range:40, spd:30, r:27, tag:'besar', splash:46, knock:130, vs:{pusaka:1.9}, asal:'Jawa', note:'Raksasa hijau perobohan gunungan. Tinjunya mementalkan barisan.', lore:'Raksasa hijau bertaring yang dalam cerita rakyat menagih janji orang serakah.'},
+  andong:   {n:'Andong Pocong', cost:400, count:1, hp:1250, dmg:52, cd:1.3, range:42, spd:48, r:30, tag:'besar', splash:48, cargo:5, knock:90, vs:{pusaka:1.5, kecil:1.2}, asal:'Jawa Timur', note:'Kereta hantu. Saat hancur, lima pocong melompat keluar.', lore:'Andong tanpa kusir yang datang bersama bunyi lonceng, ramai diceritakan di Sidoarjo sekitar 2007.'},
+  glundung: {n:'Glundung Pringis', cost:40, count:2, hp:105, dmg:17, cd:1, range:8, spd:74, r:10, tag:'kecil', roll:1, vs:{kecil:1.5, pusaka:2}, asal:'Jawa', note:'Menggelinding menembus barisan, melukai semua yang dilewati, lalu menabrak gunungan.', lore:'Kepala tanpa badan yang menggelinding di kebun sambil meringis lebar.'},
+  ebu:      {n:'Ebu Gogo', cost:55, count:4, hp:58, dmg:8.5, cd:.75, range:15, spd:60, r:8, tag:'kecil', eat:1, vs:{arwah:1.2}, asal:'Flores, NTT', note:'Gerombolan rakus. Tiap kali menjatuhkan lawan, ia pulih penuh dan makin kuat.', lore:'Orang kecil berbulu dari cerita Nage di Flores. Namanya berarti nenek pemakan segala.'},
+  memedi:   {n:'Memedi Sawah', cost:60, count:1, hp:430, dmg:5, cd:1.2, range:20, spd:40, r:12, tag:'arwah', taunt:150, vs:{}, asal:'Jawa', note:'Memancing semua lawan di dekatnya untuk menyerang dirinya.', lore:'Orang-orangan sawah yang konon dihuni penunggu saat malam turun.'},
+  bunian:   {n:'Orang Bunian', cost:75, count:2, hp:92, dmg:19, cd:.8, range:18, spd:62, r:8, tag:'arwah', stealth:1, vs:{jauh:1.4}, asal:'Sumatra', note:'Tak terlihat sampai menyerang. Pukulan pertamanya tiga kali lipat.', lore:'Penghuni halus rimba yang rupanya seperti manusia dan hidup di kampung yang tak tampak.'},
+  samak:    {n:'Lulun Samak', cost:85, count:1, hp:270, dmg:15, cd:1, range:24, spd:46, r:14, tag:'arwah', snare:5.5, vs:{}, asal:'Jawa Barat', note:'Menggulung satu lawan sampai tak berkutik selama 2,5 detik.', lore:'Tikar yang mengambang di air, lalu menggulung anak yang terlalu lama bermain.'},
+  aul:      {n:'Aul', cost:100, count:1, hp:250, dmg:22, cd:.8, range:20, spd:66, r:12, tag:'arwah', howl:6, vs:{kecil:1.3}, asal:'Jawa Barat', note:'Lolongannya membuat kawan di sekitarnya menyerang dan bergerak lebih cepat.', lore:'Perpaduan manusia dan ajag, anjing hutan, dalam cerita Sunda.'},
+  banyu:    {n:'Antu Banyu', cost:110, count:1, hp:400, dmg:20, cd:1, range:24, spd:42, r:14, tag:'arwah', chill:85, regen:9, vs:{}, asal:'Sumatra Selatan', note:'Hawa airnya melambatkan semua lawan di dekatnya, dan lukanya pulih sendiri.', lore:'Penghuni Sungai Musi yang menyeret orang dari tepian.'},
+  ular:     {n:'Siluman Ular', cost:120, count:1, hp:355, dmg:16, cd:.9, range:34, spd:60, r:13, tag:'arwah', dot:16, vs:{}, asal:'Jawa', note:'Gigitan berbisa yang terus menggerogoti, paling ampuh untuk yang besar.', lore:'Perempuan setengah ular penunggu sendang, sering muncul dalam kisah pesugihan.'},
+  ahool:    {n:'Ahool', cost:135, count:1, hp:150, dmg:15, cd:1.35, range:120, spd:74, r:13, tag:'terbang', air:1, fly:1, shot:'jerit', splash:38, slow:.9, vs:{}, asal:'Jawa Barat', note:'Terbang dan menjerit dari udara, melukai serta melambatkan kerumunan.', lore:'Kelelawar raksasa dari hutan Gunung Salak, dinamai dari bunyi suaranya.'},
+  celuluk:  {n:'Celuluk', cost:130, count:1, hp:385, dmg:24, cd:1, range:24, spd:46, r:13, tag:'arwah', fear:6.5, vs:{}, asal:'Bali', note:'Tawanya membuat lawan di dekatnya lari ketakutan.', lore:'Leak berkepala botak dengan tawa menyeramkan. Konon ia sendiri sebenarnya penakut.'},
+  lampor:   {n:'Lampor', cost:215, count:1, hp:430, dmg:20, cd:1.2, range:30, spd:50, r:20, tag:'terbang', air:1, fly:1, splash:26, drop:4.5, vs:{}, asal:'Jawa', note:'Keranda terbang yang terus menjatuhkan arwah ke barisan lawan.', lore:'Keranda yang melayang di atas kampung. Orang dulu dilarang keluar saat ia lewat.'},
+  gerasi:   {n:'Antu Gerasi', cost:300, count:1, hp:690, dmg:66, cd:1.9, range:185, spd:30, r:24, tag:'besar', air:1, shot:'lembing', vs:{besar:1.5, terbang:1.4}, asal:'Kalimantan (Iban)', note:'Raksasa pemburu. Lembingnya menembus yang besar dan yang terbang dari jauh.', lore:'Raksasa berbulu bermata besar dalam cerita Iban, dikenal sebagai pemburu.'},
+  arwah:    {n:'Arwah Liar', cost:14, count:1, hp:30, dmg:6.5, cd:.8, range:16, spd:60, r:7, tag:'arwah', hidden:1, vs:{}, asal:'', note:'', lore:''}
+};
+const size = d => d.count * MUL, unitCost = d => d.cost / (d.count * MUL);   // one figure's share of its card
+const KINDS = Object.keys(U).filter(k => !U[k].hidden).sort((a, b) => U[a].cost - U[b].cost);
+const DECK = ['tuyul', 'pocong', 'api', 'kunti', 'sundel', 'santet', 'kunci', 'babi', 'kuyang', 'leak', 'gender', 'andong'];
+const byCost = d => d.slice().sort((a, b) => U[a].cost - U[b].cost);
+
+// Spells: every player brings two
+const AJI = {
+  ngampar:  {n:'Gelap Ngampar', s:'Ngampar', cd:45, note:'Bentakan yang menghempaskan semua lawan di dekat gununganmu.'},
+  sekilan:  {n:'Lembu Sekilan', s:'Sekilan', cd:55, note:'Selama 7 detik pasukanmu hanya menerima sepertiga luka.'},
+  rontek:   {n:'Rawarontek', s:'Rontek', cd:60, note:'Selama 8 detik pasukanmu yang gugur langsung bangkit sekali lagi.'},
+  teluh:    {n:'Teluh', s:'Teluh', cd:50, note:'Kirim sakit ke 32 lawan terkuat di panggung.'},
+  sirep:    {n:'Sirep', s:'Sirep', cd:60, note:'Tidurkan semua lawan 3 detik. Raksasa hanya setengahnya.'},
+  kesurupan:{n:'Kesurupan', s:'Kesurupan', cd:55, note:'Selama 7 detik pasukanmu menyerang dan bergerak jauh lebih cepat.'},
+  halimun:  {n:'Halimunan', s:'Halimun', cd:60, note:'Selama 4 detik pasukanmu tak bisa dijadikan sasaran.'},
+  kemenyan: {n:'Asap Kemenyan', s:'Kemenyan', cd:50, note:'Semua pasukanmu pulih sepertiga nyawa.'},
+  sajen:    {n:'Sesajen', s:'Sesajen', cd:50, note:'Dapat 80 emas seketika, makin banyak di babak berikutnya.'},
+  pelet:    {n:'Pelet', s:'Pelet', cd:65, note:'Dua belas lawan terdepan jatuh hati dan membelamu 10 detik.'}
+};
+// Charms: one passive blessing per player
+const JIMAT = {
+  akik:  {n:'Batu Akik', note:'Mulai dengan 90 emas lebih banyak.'},
+  keris: {n:'Keris Luk Tujuh', note:'Semua serangan pasukanmu 10 persen lebih sakit.'},
+  mori:  {n:'Kain Mori', note:'Semua pasukanmu bernyawa 12 persen lebih banyak.'},
+  lilin: {n:'Lilin Pesugihan', note:'Emas dari lawan yang gugur menjadi dua kali lipat.'},
+  susuk: {n:'Susuk', note:'Sekitar satu dari dua belas serangan ke pasukanmu meleset.'},
+  kendi: {n:'Kendi Tirta', note:'Ajianmu pulih 25 persen lebih cepat.'},
+  bunga: {n:'Kembang Setaman', note:'Gununganmu memulihkan diri pelan-pelan.'},
+  paku:  {n:'Paku Emas', note:'Gununganmu menembak hampir dua kali lebih cepat dan lebih jauh.'}
+};
+// Ready-made line-ups for people who do not want to build one
+const PRESET = {
+  seimbang:{n:'Seimbang', d:DECK, a:['ngampar', 'rontek'], j:'akik'},
+  kilat:   {n:'Serbu cepat', d:['tuyul', 'glundung', 'jenglot', 'pocong', 'api', 'ebu', 'bunian', 'sundel', 'babi', 'aul', 'cindaku', 'kuyang'], a:['kesurupan', 'halimun'], j:'keris'},
+  raksasa: {n:'Serba raksasa', d:['tuyul', 'pocong', 'memedi', 'kunci', 'santet', 'kunti', 'banyu', 'gender', 'begu', 'gerasi', 'ijo', 'andong'], a:['sekilan', 'kemenyan'], j:'mori'},
+  jauh:    {n:'Serang dari jauh', d:['pocong', 'memedi', 'kunti', 'santet', 'kunci', 'samak', 'banyu', 'leak', 'ahool', 'celuluk', 'suanggi', 'gerasi'], a:['sirep', 'teluh'], j:'paku'},
+  langit:  {n:'Penguasa langit', d:['tuyul', 'pocong', 'api', 'memedi', 'kunti', 'kunci', 'aul', 'ular', 'ahool', 'kuyang', 'lampor', 'begu'], a:['rontek', 'kemenyan'], j:'kendi'},
+  culas:   {n:'Serba licik', d:['tuyul', 'jenglot', 'pocong', 'bunian', 'jelang', 'santet', 'babi', 'samak', 'wewe', 'celuluk', 'suanggi', 'lampor'], a:['pelet', 'sajen'], j:'lilin'}
+};
+// The five-day market week colours each night
+const PASARAN = [
+  {n:'Legi',   arah:'timur, putih',   note:'Rezeki manis: emas mengalir 20 persen lebih deras.', mod:{inc:1.2}},
+  {n:'Pahing', arah:'selatan, merah', note:'Malam panas: serangan api 40 persen lebih sakit.', mod:{fire:1.4}},
+  {n:'Pon',    arah:'barat, kuning',  note:'Malam teduh: pemulihan dua kali lipat.', mod:{heal:2}},
+  {n:'Wage',   arah:'utara, hitam',   note:'Malam gelap: jarak serangan jauh berkurang seperempat.', mod:{range:.75}},
+  {n:'Kliwon', arah:'tengah, aneka warna', note:'Malam keramat: ajian pulih 40 persen lebih cepat dan semua bergerak lebih gesit.', mod:{pcd:1.4, spd:1.12}}
+];
+// The three traditional parts of an all-night wayang show drive the economy.
+const PATHET = [{n:'Pathet Nem', t:0, inc:1}, {n:'Pathet Sanga', t:120, inc:1.55}, {n:'Pathet Manyura', t:260, inc:2.3}];
+const LUMBUNG = [50, 80, 120, 170, 230, 300], PANDAI = [90, 150, 220, 300, 400];
+const BASE_INC = 6.5, LUM_INC = 1.9, REACH = 380, DAWN = 480;
+const LEVELS = {
+  mudah:  {n:'Mudah',  think:2.6, noise:1.1, inc:.78, power:.35},
+  sedang: {n:'Sedang', think:1.5, noise:.5,  inc:1,   power:.7},
+  sulit:  {n:'Sulit',  think:.8,  noise:.2,  inc:1.2, power:1},
+  angker: {n:'Angker', think:.45, noise:.08, inc:1.42, power:1}
+};
+const FREE = ['tuyul', 'pocong', 'api', 'kunti', 'sundel', 'kunci', 'babi', 'gender'];
+// Story mode. unlock = spirit that joins after the win
+const L = (think, noise, inc, power) => ({think, noise, inc, power});
+const LAKON = [
+  {n:'Kebon Pisang', scene:'kebon', ai:L(2.8, 1.1, .68, .2), deck:['tuyul', 'pocong', 'api'], aj:['ngampar'], hp:.85, unlock:['jelang', 'glundung'], cerita:'Sudah tujuh malam ada yang mengetuk pintu dapur. Jejak kecilnya berakhir di kebon pisang belakang rumah.'},
+  {n:'Perempatan Sepi', scene:'omah', ai:L(2.5, 1, .74, .3), deck:['pocong', 'kunti', 'tuyul', 'glundung', 'sundel'], aj:['sirep'], hp:.8, unlock:['jenglot', 'memedi'], cerita:'Di perempatan ini sesajen tak pernah utuh sampai pagi. Malam ini kamu menunggu siapa yang mengambilnya.'},
+  {n:'Beringin Kembar', scene:'ringin', ai:L(2.3, .9, .8, .4), deck:['kunti', 'pocong', 'memedi', 'babi', 'jenglot', 'gender'], aj:['ngampar'], hp:.85, unlock:['santet', 'ebu'], mod:{range:.85}, aturan:'Daun rimbun menghalangi: jarak serangan jauh berkurang sedikit.', cerita:'Dua beringin itu ditanam pada hari yang sama. Yang satu sudah lama mati, tetapi daunnya tetap hijau.'},
+  {n:'Kuburan Keramat', scene:'kubur', ai:L(2.1, .8, .85, .5), deck:['pocong', 'jelang', 'kunti', 'sundel', 'bunian', 'gender'], aj:['rontek'], hp:.9, unlock:['wewe', 'bunian'], boss:{k:'gender', n:'Mbah Genderuwo', hp:2}, cerita:'Juru kunci lama berpesan satu hal: jangan pulang sebelum yang paling besar ikut pulang.'},
+  {n:'Malam Tanpa Bulan', scene:'kubur', ai:L(2, .75, .92, .55), deck:['tuyul', 'jenglot', 'santet', 'sundel', 'aul', 'wewe', 'babi'], aj:['sajen'], hp:.95, unlock:['parakang', 'aul'], mod:{inc:1.35}, aturan:'Malam pesugihan: emas kedua kubu lebih deras.', cerita:'Lampu minyak padam serentak satu kampung. Yang masih menyala hanya sebatang lilin di rumah juragan.'},
+  {n:'Rawa Lepas', scene:'rawa', ai:L(1.8, .65, .98, .6), deck:['kuyang', 'banyu', 'kunti', 'jenglot', 'api', 'pocong', 'santet'], aj:['sirep'], hp:1, unlock:['kuyang', 'banyu'], cerita:'Penduduk rumah panggung menaruh duri di bawah lantai. Sesuatu suka terbang rendah di atas air.'},
+  {n:'Rimba Kerinci', scene:'rimba', ai:L(1.8, .65, .95, .6), deck:['cindaku', 'bunian', 'samak', 'babi', 'kunti', 'pocong', 'wewe'], aj:['halimun'], hp:1, unlock:['cindaku', 'samak'], mod:{spd:1.12}, aturan:'Bau darah di udara: semua bergerak lebih gesit.', cerita:'Ada janji lama antara kampung dan rimba. Seseorang melanggarnya, dan jejak di tanah basah itu setengah manusia.'},
+  {n:'Pohon Enau Tua', scene:'rimba', ai:L(2.1, .8, .72, .5), deck:['begu', 'memedi', 'jenglot', 'santet', 'pocong', 'cindaku', 'kunti'], aj:['teluh'], hp:.95, unlock:['begu', 'ahool'], boss:{k:'begu', n:'Begu Tertua', hp:1}, cerita:'Jangan mendongak, kata mereka. Semakin tinggi kamu melihat, semakin tinggi ia berdiri.'},
+  {n:'Setra Malam', scene:'setra', ai:L(1.7, .6, .86, .6), deck:['leak', 'celuluk', 'api', 'sundel', 'kuyang', 'kunci', 'pocong'], aj:['pelet'], hp:1.05, unlock:['leak', 'celuluk'], mod:{fire:1.2}, aturan:'Malam penuh nyala: serangan api lebih sakit.', cerita:'Api kecil menari di batas desa tanpa kayu dan tanpa asap. Satu per satu, mereka mulai berwajah.'},
+  {n:'Pesisir Timur', scene:'pesisir', ai:L(1.6, .55, .89, .65), deck:['suanggi', 'ebu', 'parakang', 'wewe', 'kunti', 'ular', 'pocong'], aj:['pelet', 'sirep'], hp:1.1, unlock:['suanggi', 'ular'], cerita:'Burung hantu memanggil tiga kali dari arah laut. Kawanmu yang berdiri di sebelah tiba-tiba menatapmu dengan mata lain.'},
+  {n:'Andong Jam Dua', scene:'omah', ai:L(1.3, .45, .95, .75), deck:['andong', 'lampor', 'pocong', 'jelang', 'santet', 'kunci', 'sundel'], aj:['rontek', 'ngampar'], hp:1.15, unlock:['andong', 'lampor'], cerita:'Mula-mula loncengnya, lalu derap kaki kuda, lalu sunyi. Kusirnya tidak pernah ada.'},
+  {n:'Puncak Pesugihan', scene:'kawah', ai:L(1.4, .5, .8, .65), deck:['ijo', 'gerasi', 'tuyul', 'babi', 'leak', 'kuyang', 'santet', 'pocong', 'kunti'], aj:['teluh', 'kesurupan'], hp:1.15, unlock:['ijo', 'gerasi'], boss:{k:'ijo', n:'Raja Pesugihan', hp:1}, cerita:'Semua lilin, semua emas, semua janji berujung di kawah ini. Malam ini sang penagih turun sendiri.'}
+];
+
+function randomDeck(r, n = 12) {
+  const must = [['pocong', 'parakang', 'memedi', 'banyu', 'samak'], ['kunti', 'leak', 'ahool'], ['gender', 'begu', 'ijo', 'andong', 'gerasi'], ['santet', 'jenglot', 'ular'], ['tuyul', 'api', 'ebu', 'glundung']], d = new Set();
+  for (const m of must) d.add(m[Math.floor(r() * m.length)]);
+  while (d.size < n) d.add(KINDS[Math.floor(r() * KINDS.length)]);
+  return byCost([...d]);
+}
+const randomJimat = r => Object.keys(JIMAT)[Math.floor(r() * Object.keys(JIMAT).length)];
+function randomAji(r) { const k = Object.keys(AJI), a = Math.floor(r() * k.length), b = (a + 1 + Math.floor(r() * (k.length - 1))) % k.length; return [k[a], k[b]]; }
+
+// o: {mode, level, deck, aj, mod, lakon}
+function newGame(o, rnd = Math.random) {
+  const G = {mode:o.mode, level:o.level, t:0, id:1, units:[], shots:[], ev:[], over:-1, players:[], rnd, lakon:o.lakon,
+    mod:{inc:1, fire:1, heal:1, range:1, pcd:1, spd:1, ...(o.mod || {})}, boss:null, bossed:false,
+    base:[0, 1].map(s => ({s, x:s ? WORLD - BASE_X : BASE_X, y:DEPTH / 2, r:30, hp:BASE_HP, m:BASE_HP, cd:0}))};
+  const add = (s, ai, deck, aj, jim = '') => G.players.push({i:G.players.length, s, ai, deck:byCost(deck), aj, jim, gold:110 + (jim === 'akik' ? 90 : 0), haste:0, veil:0, lum:0, pan:0, cds:aj.map((_, i) => 18 + i * 10), ward:0, again:0, think:1 + rnd(), plan:null, sent:0, kills:0, spent:0, stolen:0});
+  const bot = (s, lv) => add(s, {...LEVELS[lv]}, randomDeck(rnd), randomAji(rnd), randomJimat(rnd)), deck = o.deck || DECK, aj = o.aj || ['ngampar', 'rontek'], jim = o.jim || '';
+  if (o.mode === 'demo') { bot(0, 'sedang'); bot(1, 'sedang'); }
+  else if (o.mode === 'lakon') { const q = LAKON[o.lakon]; add(0, null, deck, aj, jim); add(1, {...q.ai}, q.deck, q.aj); G.base[1].hp = G.base[1].m = BASE_HP * q.hp; G.boss = q.boss || null; Object.assign(G.mod, q.mod || {}); }
+  else if (o.mode === 'dua') { add(0, null, deck, aj, jim); add(1, null, deck, aj, jim); }
+  else if (o.mode === 'tim') { add(0, null, deck, aj, jim); bot(1, o.level); bot(0, 'sedang'); bot(1, o.level); for (const b of G.base) b.hp = b.m = 4200 * MUL; }
+  else { add(0, null, deck, aj, jim); bot(1, o.level); }
+  if (o.mode === 'suntuk') { G.players[1].ai.inc *= .7; G.players[1].deck = KINDS.slice(); }
+  return G;
+}
+const pathetOf = G => G.t >= PATHET[2].t ? 2 : G.t >= PATHET[1].t ? 1 : 0;
+function income(G, p) {
+  const night = G.mode === 'suntuk' && p.ai ? 1 + G.t / 300 : 1;
+  return (BASE_INC + p.lum * LUM_INC) * PATHET[pathetOf(G)].inc * (p.ai ? p.ai.inc : 1) * G.mod.inc * night;
+}
+const popOf = (G, s) => { let n = 0; for (const u of G.units) if (u.s === s) n++; return n; };
+const foeBase = (G, s) => G.base[1 - s];
+const rOf = u => U[u.k].r * (u.g || 1);
+const any = (G, s, f) => G.players.some(p => p.s === s && p[f] > 0), hasJim = (G, s, j) => G.players.some(p => p.s === s && p.jim === j), unseen = (G, v) => v.k && (v.hid > 0 || any(G, v.s, 'veil'));
+
+function make(G, p, k, x, y, o = {}) {
+  const d = U[k], hp = d.hp * (1 + p.pan * .08) * (p.jim === 'mori' ? 1.12 : 1) * (o.hp || 1);
+  const u = {id:G.id++, k, s:p.s, o:p.i, x, y, hp, m:hp, cd:.2 + G.rnd() * .3, t:null, rt:G.rnd() * .2, a:0, w:0, f:0, st:0, kx:0, run:0, ph:G.rnd() * 6.28, age:0,
+    g:o.g || 1, rose:0, dot:0, dt:0, dp:0, sl:0, sp:d.summon ? 1.5 : d.hook || d.snare || d.howl || d.fear ? 1 : d.possess || d.drop ? 2.5 : 0, hid:d.stealth ? 999 : 0, hs:0, fr:0, hits:d.roll ? [] : undefined, ps:0, boss:o.boss || 0, amp:o.amp || 1};
+  G.units.push(u); return u;
+}
+function buy(G, p, k) {
+  const d = U[k];
+  if (G.over >= 0 || p.gold < d.cost) return 'emas';
+  const n = size(d);
+  if (popOf(G, p.s) + n > CAP) return 'penuh';
+  p.gold -= d.cost; p.spent += d.cost; p.sent += n;
+  // the whole band walks out of the gunungan in ranks: rows across the depth, columns along the lane
+  const dir = p.s ? -1 : 1, x0 = G.base[p.s].x + dir * 34, gapR = d.r * 2.1, rows = Math.max(1, Math.min(n, Math.floor((DEPTH - 12) / gapR)));
+  for (let i = 0; i < n; i++) { const col = Math.floor(i / rows), row = i % rows, inCol = Math.min(rows, n - col * rows);
+    make(G, p, k, x0 + dir * (col * gapR + G.rnd() * 6), DEPTH / 2 + (row - (inCol - 1) / 2) * (DEPTH - 12) / Math.max(inCol, 2) * (inCol > 1 ? 1 : 0) + (G.rnd() - .5) * 6); }
+  G.ev.push({e:'spawn', s:p.s, k, x:x0});
+  return '';
+}
+function upgrade(G, p, which) {
+  const list = which === 'lum' ? LUMBUNG : PANDAI, lv = p[which];
+  if (lv >= list.length) return 'maks';
+  if (G.over >= 0 || p.gold < list[lv]) return 'emas';
+  p.gold -= list[lv]; p[which]++;
+  G.ev.push({e:'up', s:p.s, which});
+  return '';
+}
+function turn(G, u, p, T) {                           // u fights for player p for T seconds
+  if (u.boss || u.ps > 0) return false;
+  u.os = u.s; u.oo = u.o; u.s = p.s; u.o = p.i; u.ps = T; u.t = null; u.rt = 0; u.w = 0; u.run = 0;
+  for (const w of G.units) if (w.t === u) { w.t = null; w.rt = 0; }
+  G.ev.push({e:'rasuk', x:u.x, y:u.y, s:p.s}); return true;
+}
+function cast(G, p, i) {
+  const k = p.aj[i]; if (!k) return 'kosong';
+  if (G.over >= 0 || p.cds[i] > 0) return 'tunggu';
+  const b = G.base[p.s], dir = p.s ? -1 : 1, foes = G.units.filter(u => u.s !== p.s && u.hp > 0);
+  if (k === 'pelet' && !foes.some(u => !u.boss && u.ps <= 0)) return 'sasaran';
+  if ((k === 'teluh' || k === 'sirep') && !foes.length) return 'sasaran';
+  p.cds[i] = AJI[k].cd;
+  if (k === 'ngampar') for (const u of foes) { if (Math.abs(u.x - b.x) < REACH) { u.kx = dir * (rOf(u) > 20 ? 260 : 430); u.st = Math.max(u.st, 1); u.run = 0; hurt(G, u, 55, p.i); } }
+  if (k === 'sekilan') p.ward = 7;
+  if (k === 'rontek') p.again = 8;
+  if (k === 'kesurupan') p.haste = 7;
+  if (k === 'halimun') p.veil = 4;
+  if (k === 'sajen') p.gold = Math.min(999, p.gold + 80 * PATHET[pathetOf(G)].inc);
+  if (k === 'kemenyan') for (const u of G.units) if (u.s === p.s && u.hp > 0) { u.hp = Math.min(u.m, u.hp + u.m * .34 * (G.mod.heal > 1 ? 1.5 : 1)); G.ev.push({e:'heal', x:u.x, y:u.y}); }
+  if (k === 'teluh') foes.sort((a, c) => c.hp - a.hp).slice(0, 8 * MUL).forEach(u => { u.dot = Math.max(u.dot, 30); u.dt = 6; u.dp = p.i; G.ev.push({e:'kutuk', x:u.x, y:u.y}); });
+  if (k === 'sirep') foes.forEach(u => { u.st = Math.max(u.st, rOf(u) > 20 ? 1.5 : 3); u.run = 0; });
+  if (k === 'pelet') foes.filter(u => !u.boss && u.ps <= 0).sort((a, c) => (a.x - c.x) * dir).slice(0, 3 * MUL).forEach(u => turn(G, u, p, 10));
+  G.ev.push({e:'aji', s:p.s, k, x:b.x});
+  return '';
+}
+
+function flare(G, b) {                                // survival: the rival gunungan rekindles and throws everyone back
+  b.hp = b.m; G.flares = (G.flares || 0) + 1; G.players[1].gold += 90 + G.flares * 25; G.players[0].gold += 40; G.calm = G.t + 18;
+  for (const u of G.units) if (u.s === 0 && u.x > WORLD - 620) { u.kx = -(rOf(u) > 20 ? 420 : 620); u.st = Math.max(u.st, 1.4); u.run = 0; }
+  G.ev.push({e:'nyala', x:b.x, s:1});
+}
+function hurt(G, v, dmg, owner) {
+  if (v.hp <= 0) return;
+  if (!v.k && G.mode === 'suntuk' && v.s === 1 && (G.calm > G.t || v.hp - dmg < 1)) { if (!(G.calm > G.t)) flare(G, v); return; }
+  if (v.k && any(G, v.s, 'ward')) dmg *= .34;
+  if (v.hid > 0 && dmg > 1) v.hid = 0;
+  v.hp -= dmg; v.f = .12;
+  if (v.hp > 0) return;
+  if (!v.k) { if (G.over < 0) { v.hp = 0; G.over = 1 - v.s; G.ev.push({e:'fall', s:v.s}); } return; }
+  const d = U[v.k], again = G.players.some(p => p.s === v.s && p.again > 0);
+  if ((d.rise && !v.rose) || (again && v.rose < 2 && !d.boom)) {     // pocong, or anyone under Rawarontek
+    v.hp = v.m * (d.rise || .5); v.rose = again && !d.rise ? 2 : v.rose + 1; v.st = .7; v.dot = v.dt = 0; G.ev.push({e:'rise', x:v.x, y:v.y}); return;
+  }
+  const p = G.players[owner];
+  if (p) { p.kills++; p.gold += (v.boss ? d.cost / d.count * .8 : unitCost(d) * .14) * (p.jim === 'lilin' ? 2 : 1); }
+  G.ev.push({e:'die', x:v.x, y:v.y, k:v.k, s:v.s, g:v.g, boss:v.boss});
+  if (d.cargo && !v.cargo) { v.cargo = 1; const q = G.players[v.o]; for (let i = 0; i < d.cargo; i++) make(G, q, 'pocong', v.x + (G.rnd() - .5) * 60, (i + .5) * DEPTH / d.cargo); }
+}
+function strike(G, u, v) {
+  const d = U[u.k], p = G.players[u.o], late = G.t > 480 ? 2.5 : pathetOf(G) === 2 ? 1.5 : 1, rush = (d.charge && u.run > .9) || u.hid > 0; u.hid = 0;
+  const amp = (1 + p.pan * .12) * (rush ? 3 : 1) * (d.grow ? u.g : 1) * u.amp * (d.el === 'api' ? G.mod.fire : 1) * (p.jim === 'keris' ? 1.1 : 1);
+  let done = 0;
+  const one = (w, part) => {
+    const wd = w.k ? U[w.k] : null, tag = wd ? wd.tag : 'pusaka';
+    if (wd && G.rnd() < (wd.dodge || 0) + (hasJim(G, w.s, 'susuk') ? .08 : 0)) { G.ev.push({e:'luput', x:w.x, y:w.y}); return; }
+    let m = d.dmg * amp * (d.vs[tag] || 1) * part;
+    if (!wd) m *= late;
+    if (wd && d.stun && !w.boss) w.st = Math.max(w.st, wd.r > 15 ? d.stun * .4 : d.stun);
+    if (wd && d.slow) w.sl = Math.max(w.sl, d.slow);
+    if (d.dot) { if (wd) { w.dot = Math.max(w.dot, d.dot * (1 + p.pan * .12) * (tag === 'besar' ? 1.6 : 1)); w.dt = 4; w.dp = u.o; } else m += d.dot * 1.5; }
+    const kn = d.knock || (rush && d.charge ? 190 : 0);
+    if (wd && kn && !w.boss) w.kx = (u.s ? -1 : 1) * kn * (wd.r > 20 ? .3 : 1);
+    done += Math.min(m, Math.max(0, w.hp)); hurt(G, w, m, u.o);
+    if (d.eat && wd && w.hp <= 0) { u.m *= 1.08; u.hp = u.m; u.amp = Math.min(1.8, u.amp * 1.14); u.g = Math.min(1.35, u.g * 1.06); G.ev.push({e:'lahap', x:u.x, y:u.y}); }
+  };
+  const area = d.boom || d.splash;
+  if (area) {
+    const cx = v.x, cy = v.y;
+    for (const w of G.units.slice()) if (w.s !== u.s && w.hp > 0 && (d.air || d.boom || !U[w.k].fly)) {
+      const q = Math.hypot(w.x - cx, w.y - cy) - rOf(w);
+      if (w === v || q < area) one(w, w === v ? 1 : .55);
+    }
+    if (!v.k) one(v, 1);
+    else { const b = foeBase(G, u.s); if (Math.hypot(b.x - cx, b.y - cy) < area + b.r) one(b, .5); }
+  } else one(v, 1);
+  if (d.leech && u.hp > 0 && done) u.hp = Math.min(u.m, u.hp + done * d.leech);
+  if (d.loot) { p.gold += d.loot; p.stolen += d.loot; G.ev.push({e:'steal', x:u.x, y:u.y, n:d.loot}); }
+  if (d.steal && v.k) { const q = G.players[v.o], g = Math.min(1, Math.max(0, q.gold)); q.gold -= g; p.gold += g; p.stolen += g; if (g) G.ev.push({e:'steal', x:v.x, y:v.y, n:1}); }
+  G.ev.push({e:'hit', x:v.x, y:v.y, k:u.k, big:!!area});
+  u.run = 0;
+}
+const canHit = (d, v) => !v.k || !U[v.k].fly || d.air;
+const gap = (u, v) => Math.hypot(u.x - v.x, (u.y - v.y) * (v.k ? 1 : .35)) - rOf(u) - (v.k ? rOf(v) : v.r);
+const reach = (G, d, u) => d.shot || d.heal ? d.range * G.mod.range : d.range * (u.g || 1);
+
+// G.units is kept sorted along the lane, so a target search only walks the figures within reach
+function span(G, x, w) { const a = G.units; let lo = 0, hi = a.length; while (lo < hi) { const m = lo + hi >> 1; if (a[m].x < x - w) lo = m + 1; else hi = m; } let e = lo; while (e < a.length && a[e].x <= x + w) e++; return a.slice(lo, e); }
+function pick(G, u) {
+  const d = U[u.k];
+  if (d.summon) return null;
+  if (d.heal) {
+    let best = null, bs = .995;
+    for (const v of span(G, u.x, 240)) if (v.s === u.s && v !== u && v.hp > 0 && v.hp < v.m) {
+      const q = v.hp / v.m + Math.abs(v.x - u.x) / 900; if (q < bs) { bs = q; best = v; }
+    }
+    return best;
+  }
+  const sight = Math.max(170, reach(G, d, u) + 70) + (d.hunt ? 120 : 0), b = foeBase(G, u.s);
+  let best = null, bs = 1e9;
+  for (const v of span(G, u.x, sight + 80)) if (v.s !== u.s && v.hp > 0 && canHit(d, v) && !unseen(G, v)) {
+    let q = gap(u, v); if (q > sight) continue;
+    const vd = U[v.k]; if (vd.taunt && q < vd.taunt) q = q * .2 - 400;
+    const tag = U[v.k].tag;
+    if (d.hunt && tag === 'jauh') q *= .35;
+    else if (d.dot && d.shot) q = (q + 80) * (v.dt > 0 ? 2.2 : 1) * (tag === 'besar' ? .5 : 1);
+    else if (d.shot || d.fly) q /= Math.sqrt(d.vs[tag] || 1);
+    if (q < bs) { bs = q; best = v; }
+  }
+  if (bs < -100) return best;
+  if (gap(u, b) < Math.min(bs, sight) || (gap(u, b) < reach(G, d, u) && d.vs.pusaka)) return b;
+  return best;
+}
+function trick(G, u, d, dir) {                        // timed signature moves
+  if (d.summon) { u.sp = d.summon; if (popOf(G, u.s) < CAP) { const w = make(G, G.players[u.o], 'arwah', u.x + dir * 14, Math.max(6, Math.min(DEPTH - 6, u.y + (G.rnd() - .5) * 50))); u.a = 1; G.ev.push({e:'panggil', x:w.x, y:w.y}); } return; }
+  if (d.drop) { u.sp = d.drop; if (popOf(G, u.s) < CAP) { make(G, G.players[u.o], 'arwah', u.x - dir * 6, u.y); G.ev.push({e:'panggil', x:u.x, y:u.y}); } return; }
+  const foes = q => G.units.filter(v => v.s !== u.s && v.hp > 0 && Math.abs(v.x - u.x) < q);
+  if (d.howl) { const pals = G.units.filter(v => v.s === u.s && Math.abs(v.x - u.x) < 160); if (!foes(260).length || pals.length < 2) { u.sp = .6; return; } u.sp = d.howl; u.a = 1; pals.forEach(v => v.hs = 3.6); G.ev.push({e:'lolong', x:u.x, y:u.y}); return; }
+  if (d.fear) { const f = foes(115).filter(v => !v.boss); if (!f.length) { u.sp = .4; return; } u.sp = d.fear; u.a = 1; f.forEach(v => { v.fr = rOf(v) > 20 ? .7 : 1.5; v.w = 0; v.run = 0; }); G.ev.push({e:'takut', x:u.x, y:u.y}); return; }
+  if (d.snare) { const f = foes(62).filter(v => !v.boss && !U[v.k].fly && rOf(v) < 26).sort((a, b) => b.hp - a.hp)[0]; if (!f) { u.sp = .4; return; } u.sp = d.snare; u.a = 1; f.st = Math.max(f.st, 2.5); f.w = 0; f.dot = Math.max(f.dot, 22); f.dt = Math.max(f.dt, 2.5); f.dp = u.o; f.wrap = 2.5; G.ev.push({e:'gulung', x:f.x, y:f.y}); return; }
+  let best = null, bs = -1;
+  for (const v of G.units) if (v.s !== u.s && v.hp > 0 && !v.boss && v.ps <= 0 && !unseen(G, v)) {
+    const q = Math.abs(v.x - u.x), vd = U[v.k]; if (q > (d.hook ? 270 : 210)) continue;
+    const sc = d.hook ? (vd.r > 18 || vd.fly || q < 50 ? -1 : q + (vd.tag === 'jauh' ? 200 : 0)) : (vd.r > 18 ? -1 : unitCost(vd) * v.hp / v.m);
+    if (sc > bs) { bs = sc; best = v; }
+  }
+  if (!best || bs < 0) { u.sp = .5; return; }
+  u.sp = d.hook || d.possess; u.a = 1;
+  if (d.hook) { G.ev.push({e:'culik', x:best.x, y:best.y, fx:u.x, fy:u.y}); best.x = u.x + dir * 30; best.y = u.y; best.st = Math.max(best.st, 1.1); best.w = 0; best.run = 0; hurt(G, best, 18, u.o); }
+  else turn(G, best, G.players[u.o], 7);
+}
+
+function step(G, dt = STEP) {
+  G.t += dt;
+  for (const p of G.players) {
+    p.gold = Math.min(999, p.gold + income(G, p) * dt); p.ward = Math.max(0, p.ward - dt); p.again = Math.max(0, p.again - dt); p.haste = Math.max(0, p.haste - dt); p.veil = Math.max(0, p.veil - dt);
+    for (let i = 0; i < p.cds.length; i++) p.cds[i] = Math.max(0, p.cds[i] - dt * G.mod.pcd * (p.jim === 'kendi' ? 1.25 : 1));
+    if (p.ai && G.over < 0) think(G, p, dt);
+  }
+  if (G.boss && !G.bossed && G.over < 0 && (G.t > 150 || G.base[1].hp < G.base[1].m * .6)) {
+    G.bossed = true; make(G, G.players[1], G.boss.k, G.base[1].x - 50, DEPTH / 2, {g:1.35, hp:(G.boss.hp || 1.4) * MUL, amp:1.5, boss:1}); G.ev.push({e:'bos', n:G.boss.n});
+  }
+  if (G.mode === 'suntuk') {
+    if (G.over < 0 && G.t >= DAWN) { G.over = 0; G.dawn = 1; G.ev.push({e:'subuh'}); }
+    const jam = Math.floor(G.t / 40);                  // every hour of the night sends an extra wave
+    if (G.over < 0 && jam > (G.jam || 0)) { G.jam = jam; const q = G.players[1]; let v = 35 + jam * 22 * (q.ai ? q.ai.inc : 1); while (v > 20) { const k = KINDS[Math.floor(G.rnd() * KINDS.length)], d = U[k]; if (d.cost > v && v > 45) continue; const kk = d.cost > v ? 'tuyul' : k; v -= U[kk].cost; if (popOf(G, 1) > CAP - 8 * MUL) break; for (let i = 0; i < size(U[kk]); i++) make(G, q, kk, G.base[1].x - 40 - G.rnd() * 60, G.rnd() * DEPTH); } G.ev.push({e:'jam', n:jam}); }
+  }
+  for (const b of G.base) if (G.over < 0 && b.hp > 0 && hasJim(G, b.s, 'bunga')) b.hp = Math.min(b.m, b.hp + 9 * dt);
+  G.units.sort((a, b) => a.x - b.x);
+  const us = G.units.slice(), fast = [any(G, 0, 'haste'), any(G, 1, 'haste')];
+  for (const u of us) {
+    if (u.hp <= 0) continue;
+    const d = U[u.k], hs = u.hs > 0 || fast[u.s];
+    u.hs = Math.max(0, u.hs - dt); if (u.wrap > 0) u.wrap -= dt; if (d.regen) u.hp = Math.min(u.m, u.hp + d.regen * G.mod.heal * dt);
+    if (d.chill) for (const v of us) if (v.s !== u.s && Math.abs(v.x - u.x) < d.chill && Math.abs(v.y - u.y) < 80) v.sl = Math.max(v.sl, .25);
+    u.age += dt; u.cd -= dt * (u.sl > 0 ? .65 : 1) * (hs ? 1.65 : 1); u.rt -= dt; u.f = Math.max(0, u.f - dt); u.a = Math.max(0, u.a - dt * 2.6); u.sl = Math.max(0, u.sl - dt);
+    if (u.dt > 0) { u.dt -= dt; hurt(G, u, u.dot * dt, u.dp); u.f = 0; if (u.dt <= 0) u.dot = 0; if (u.hp <= 0) continue; }
+    if (u.ps > 0) { u.ps -= dt; if (u.ps <= 0) { u.ps = 0; u.s = u.os; u.o = u.oo; u.t = null; u.w = 0; for (const w of us) if (w.t === u) { w.t = null; w.rt = 0; } G.ev.push({e:'sadar', x:u.x, y:u.y}); } }
+    if (d.grow && u.g < (u.boss ? 1.9 : 2)) { const g = u.g + dt / 58, k = g / u.g; u.g = g; u.hp *= 1 + (k - 1) * 1.3; u.m *= 1 + (k - 1) * 1.3; }
+    const dir = u.s ? -1 : 1, spd = d.spd * G.mod.spd * (u.sl > 0 ? .55 : 1) * (hs ? 1.3 : 1);
+    if (u.kx) { u.x += u.kx * dt; u.kx *= .86; if (Math.abs(u.kx) < 6) u.kx = 0; }
+    u.mv = 0;
+    if (u.st > 0) { u.st -= dt; u.w = 0; continue; }
+    if (u.fr > 0) { u.fr -= dt; u.x -= dir * spd * 1.15 * dt; u.mv = 1; u.t = null; continue; }
+    if (d.roll) {                                    // rolls straight through, hurting each enemy once
+      u.x += dir * spd * dt; u.mv = 1; const p = G.players[u.o], am = (1 + p.pan * .12) * (p.jim === 'keris' ? 1.1 : 1);
+      for (const v of us) if (v.s !== u.s && v.hp > 0 && !U[v.k].fly && !u.hits.includes(v.id) && gap(u, v) < 5) { u.hits.push(v.id); hurt(G, v, d.dmg * am * (d.vs[U[v.k].tag] || 1), u.o); if (rOf(v) < 16) v.st = Math.max(v.st, .25); G.ev.push({e:'hit', x:v.x, y:v.y, k:u.k}); }
+      const b = foeBase(G, u.s); if (gap(u, b) < 6) { strike(G, u, b); u.hp = 0; G.ev.push({e:'die', x:u.x, y:u.y, k:u.k, s:u.s, g:1}); } continue;
+    }
+    if (u.sp > 0) { u.sp -= dt; if (u.sp <= 0) trick(G, u, d, dir); }
+    if (u.w > 0) {                                   // wind-up before the blow lands
+      u.w -= dt;
+      if (u.w <= 0 && u.t && u.t.hp > 0) {
+        if (d.heal) { const q = d.dmg * (1 + G.players[u.o].pan * .12) * G.mod.heal; for (const v of us) if (v.s === u.s && v !== u && v.hp > 0 && Math.abs(v.x - u.t.x) < 60) v.hp = Math.min(v.m, v.hp + (v === u.t ? q : q * .4)); G.ev.push({e:'heal', x:u.t.x, y:u.t.y}); }
+        else if (d.shot) {
+          const T = Math.max(.18, Math.hypot(u.t.x - u.x, u.t.y - u.y) / (d.shot === 'api' ? 300 : 440));
+          G.shots.push({k:d.shot, u, s:u.s, t:u.t, x0:u.x + dir * 12, y0:u.y, q:0, T, tx:u.t.x, ty:u.t.y});
+        } else { strike(G, u, u.t); if (d.boom) u.hp = 0; }
+      }
+      continue;
+    }
+    if (u.rt <= 0 || !u.t || u.t.hp <= 0 || u.t.hid > 0) { u.t = pick(G, u); u.rt = .3; }
+    const v = u.t;
+    if (v && v.hp > 0) {
+      const g = gap(u, v);
+      if (g <= reach(G, d, u)) {
+        if (u.cd <= 0) { u.cd = d.cd; u.a = 1; u.w = d.boom ? .05 : .16; } else if (u.cd < d.cd - .35 && !d.charge) u.run = 0;
+        continue;
+      }
+      const dx = v.x - u.x, dy = v.y - u.y, len = Math.hypot(dx, dy) || 1;
+      u.x += dx / len * spd * dt; u.y += dy / len * spd * dt * .8; u.mv = 1; u.run += dt;
+      continue;
+    }
+    if (d.heal || d.summon) {                        // stay behind the front line
+      let front = -1e9; for (const w of us) if (w.s === u.s && w.hp > 0 && !U[w.k].heal && !U[w.k].summon) front = Math.max(front, w.x * dir);
+      if (d.summon) front = Math.min(front, (u.s ? -WORLD : 0) + 1100);
+      if (u.x * dir > front - 55) { if (front < -1e8 && !d.summon) continue; if (u.x * dir > front - 30) u.x -= dir * spd * .3 * dt; continue; }
+    }
+    const b = foeBase(G, u.s), R = reach(G, d, u);
+    if (gap(u, b) > (R < 60 ? R : R - 10)) { u.x += dir * spd * (gap(u, b) > 400 ? MARCH : 1) * dt; u.mv = 1; u.run += dt; }
+  }
+  // soft separation keeps the crowd readable
+  const q = G.units; q.sort((a, b) => a.x - b.x);
+  for (let i = 0; i < q.length; i++) {
+    const a = q[i], A = U[a.k], ar = rOf(a);
+    for (let j = i + 1; j < q.length; j++) {
+      const b = q[j], B = U[b.k], dx = b.x - a.x;
+      if (dx > 80) break;
+      if (!A.fly !== !B.fly || A.roll || B.roll) continue;
+      const br = rOf(b), dy = b.y - a.y, R = (ar + br) * .82, qq = dx * dx + dy * dy;
+      if (qq >= R * R) continue;
+      const len = Math.sqrt(qq) || .01, m = (R - len) * .22, wa = br / (ar + br);
+      const nx = qq ? dx / len : 1, ny = qq ? dy / len : (i % 2 ? 1 : -1);
+      a.x -= nx * m * wa; a.y -= ny * m * wa; b.x += nx * m * (1 - wa); b.y += ny * m * (1 - wa);
+    }
+  }
+  for (const u of q) { u.y = Math.max(4, Math.min(DEPTH - 2, u.y)); u.x = Math.max(16, Math.min(WORLD - 16, u.x)); }
+  for (const s of G.shots) {
+    s.q += dt / s.T;
+    if (s.t && s.t.hp > 0) { s.tx = s.t.x; s.ty = s.t.y; }
+    if (s.q >= 1) {
+      if (s.base != null) { if (s.t.s !== s.s) hurt(G, s.t, 24, G.players.findIndex(p => p.s === s.s)); }
+      else if (s.t.hp > 0 && s.u.s !== s.t.s) strike(G, s.u, s.t);
+      else if (U[s.u.k].splash) strike(G, s.u, {x:s.tx, y:s.ty, hp:0, k:'arwah', o:s.u.o, g:1});
+    }
+  }
+  G.shots = G.shots.filter(s => s.q < 1);
+  for (const b of G.base) {
+    b.f = Math.max(0, (b.f || 0) - dt); b.cd -= dt;
+    if (b.cd <= 0 && b.hp > 0) {
+      const nail = hasJim(G, b.s, 'paku'), R = nail ? 250 : 190, near = [];
+      for (const v of q) if (v.s !== b.s && v.hp > 0 && !unseen(G, v)) { const g = Math.abs(v.x - b.x) - rOf(v); if (g < R) near.push([g, v]); }
+      near.sort((x, y) => x[0] - y[0]);
+      for (const [, v] of near.slice(0, MUL)) G.shots.push({k:'cahaya', base:b.s, t:v, x0:b.x, y0:b.y, q:0, T:.3, tx:v.x, ty:v.y, s:b.s});
+      if (near.length) b.cd = nail ? .5 : .9;
+    }
+  }
+  if (G.units.some(u => u.hp <= 0)) G.units = G.units.filter(u => u.hp > 0);
+}
+
+// ---------- Computer player ----------
+const COUNTER = {
+  glundung:{kecil:1.7, arwah:1, jauh:1.3, besar:.4, terbang:0}, ebu:{arwah:1.2, kecil:1.2, jauh:1.1, besar:.8, terbang:0}, memedi:{besar:1.2, arwah:1.1, jauh:1.2, kecil:1, terbang:.3}, bunian:{jauh:1.7, arwah:1, kecil:.7, besar:1, terbang:0},
+  samak:{arwah:1.4, besar:1, jauh:1, kecil:.7, terbang:0}, aul:{arwah:1.1, jauh:1.1, kecil:1.2, besar:.9, terbang:.2}, banyu:{arwah:1.4, kecil:1.2, besar:1.2, jauh:.8, terbang:0}, ular:{besar:1.8, arwah:1.2, jauh:.9, kecil:.6, terbang:0},
+  ahool:{arwah:1.3, kecil:1.4, besar:1, jauh:.5, terbang:1.3}, celuluk:{arwah:1.3, kecil:1.3, besar:1, jauh:1, terbang:.2}, lampor:{arwah:1.2, besar:1.3, kecil:1, jauh:.6, terbang:1}, gerasi:{besar:1.9, terbang:1.5, arwah:1, jauh:.9, kecil:.4},                                    // how well each spirit answers an enemy tag
+  tuyul:{jauh:1.2, arwah:.6, besar:.6, kecil:.8, terbang:0}, jenglot:{besar:1.9, arwah:.8, jauh:.9, kecil:.8, terbang:0}, pocong:{jauh:1.1, kecil:1.4, arwah:1.1, besar:.9, terbang:0},
+  api:{kecil:1.5, arwah:1.4, jauh:1.1, besar:.5, terbang:0}, kunti:{terbang:2.6, arwah:1.1, kecil:1, jauh:1, besar:.8}, sundel:{jauh:1.8, arwah:.9, kecil:.5, besar:.7, terbang:0},
+  jelang:{arwah:1.1, jauh:1, besar:1, kecil:.8, terbang:.6}, santet:{besar:1.9, arwah:1, terbang:1.3, jauh:.8, kecil:.4}, babi:{jauh:1.5, kecil:1.1, arwah:.9, besar:.7, terbang:0},
+  parakang:{arwah:1.6, kecil:1.1, jauh:1, besar:1, terbang:0}, wewe:{jauh:1.5, kecil:1.3, arwah:1.1, besar:.8, terbang:0}, cindaku:{jauh:1.7, arwah:1.3, kecil:.9, besar:1, terbang:0},
+  kuyang:{arwah:1.3, besar:1.3, kecil:1.1, jauh:.4, terbang:1}, leak:{kecil:2, arwah:1.5, jauh:1.1, besar:.7, terbang:1.1}, suanggi:{arwah:1.4, jauh:1.4, besar:.7, kecil:.6, terbang:1.2},
+  gender:{arwah:1.4, kecil:1.3, jauh:1, besar:1, terbang:0}, begu:{arwah:1.3, kecil:1.2, jauh:.9, besar:1.2, terbang:0}, ijo:{arwah:1.3, kecil:1.2, jauh:1.1, besar:1.1, terbang:0}, andong:{arwah:1.3, kecil:1.4, jauh:1.2, besar:1, terbang:0}
+};
+function think(G, p, dt) {
+  p.think -= dt; if (p.think > 0) return;
+  const A = p.ai, r = G.rnd, b = G.base[p.s], dir = p.s ? -1 : 1;
+  p.think = A.think * (.6 + r() * .8);
+  const foe = {}; let total = 0, near = 0, nearN = 0, guard = 0, mine = 0, support = 0, front = 0, fx = -1e9, ex = 1e9;
+  for (const u of G.units) {
+    const d = U[u.k], val = unitCost(d) * u.hp / u.m, q = Math.abs(u.x - b.x);
+    if (u.s !== p.s) { foe[d.tag] = (foe[d.tag] || 0) + val; total += val; ex = Math.min(ex, u.x * dir); if (q < 360) { near += val; nearN++; } }
+    else { mine += val; fx = Math.max(fx, u.x * dir); if (q < 420) guard += val; if (d.heal || d.summon) support++; if (d.tag !== 'jauh' && d.tag !== 'terbang' && d.hp * d.count > 180) front += val; }
+  }
+  let sore = 0; for (const u of G.units) if (u.s === p.s) sore += unitCost(U[u.k]) * (1 - u.hp / u.m);
+  const danger = near > guard * 1.1 + 30, clash = total > 110 && mine > 90 && ex - fx < 70;
+  p.aj.forEach((k, i) => {
+    if (p.cds[i] > 0 || r() > A.power * .6) return;
+    const go = k === 'ngampar' ? danger && (nearN >= 5 || near > 170) : k === 'sekilan' || k === 'rontek' || k === 'kesurupan' || k === 'halimun' ? clash && mine > 170 : k === 'kemenyan' ? sore > 90 : k === 'sajen' ? true : k === 'teluh' ? total > 230 : k === 'sirep' ? (clash && total > 200) || (danger && near > 150) : total > 200 && (clash || danger);
+    if (go) cast(G, p, i);
+  });
+  if (danger) p.plan = null;
+  if (!p.plan) {
+    const wantLum = p.lum < LUMBUNG.length && !danger && G.t > 6 && p.lum < 1 + G.t / 38, wantPan = p.pan < PANDAI.length && !danger && mine > 120 && p.pan < G.t / 75;
+    if (wantLum && r() < .5) p.plan = 'lum';
+    else if (wantPan && r() < .35) p.plan = 'pan';
+    else {
+      let best = null, bs = -9; const rate = income(G, p);
+      for (const k of p.deck) {
+        const d = U[k], wait = Math.max(0, d.cost - p.gold) / rate;
+        if (danger && wait > 1.5) continue;
+        let sc = .35; for (const tag in foe) sc += (COUNTER[k] ? COUNTER[k][tag] || 0 : .8) * foe[tag] / (total || 1);
+        if (!total) sc = d.tag === 'arwah' ? 1.4 : .8;
+        if (k === 'kunci') sc = mine > 160 && support < 1 + mine / 500 ? 1.5 : 0;
+        if (k === 'jelang') sc = danger || support > 1 ? .2 : 1.2;
+        if (d.tag === 'jauh' && !d.heal && !d.summon && front < 60) sc *= .55;
+        if (k === 'api' && total < 120) sc *= .4;
+        if (d.cost >= 200) sc *= G.t < 45 ? .3 : G.t > 120 ? 1.35 : 1;
+        const own = G.units.reduce((n, u) => n + (u.s === p.s && u.k === k ? unitCost(U[k]) : 0), 0);
+        sc *= 1 / (1 + own / (110 + mine * .25)) * (p.last === k ? .75 : 1);   // prefer a mixed army
+        sc *= 1 / (1 + wait * .035); sc += (r() - .5) * 2 * A.noise;
+        if (sc > bs) { bs = sc; best = k; }
+      }
+      p.plan = best;
+    }
+  }
+  if (!p.plan) return;
+  const isUp = p.plan === 'lum' || p.plan === 'pan', cost = isUp ? (p.plan === 'lum' ? LUMBUNG : PANDAI)[p[p.plan]] : U[p.plan].cost;
+  if (p.gold >= cost) {
+    if (isUp) upgrade(G, p, p.plan); else { buy(G, p, p.plan); p.last = p.plan; }
+    p.plan = null;
+    if (p.gold > 80) p.think = Math.min(p.think, .35);
+  }
+}
+// ---------- end of simulation ----------
+
+// ---------- Puppet art: every figure is an original drawing made of vector parts ----------
+// Part = [fill key, SVG path] or [stroke key, path, width]. Feet at y=0, facing right, y grows down.
+const PAL = {
+  light: {o:'#1c1016', s:'#e2a95c', S:'#bd7f36', h:'#191218', H:'#3a2c38', g:'#f2c12e', w:'#fffaf0', W:'#d9d3c4', l:'#9a5a2c', L:'#633517', m:'#dfe3e6', M:'#8f989e', k:'#33262b', K:'#57424a',
+    p:'#e6ead2', P:'#b9c2a0', z:'#9aab86', f:'#ff8a1f', F:'#ffdc4e', r:'#c81f2c', G:'#4f9e3e', E:'#2f6b2a', O:'#ee8f2a', v:'#6f3f8c', V:'#472862', n:'#2f8a55', e:'#ffe14a', a:'#4a9fa0', A:'#2b6c74',
+    team:[['#d3222a', '#8e1220', '#ff7a5c'], ['#1c63b8', '#0e3a78', '#5fb2f2']]},
+  dark: {o:'#140608', s:'#3a1a0e', S:'#2a1109', h:'#100507', H:'#2a0f10', g:'#f2a03a', w:'#ffdc9e', W:'#c98f48', l:'#42200f', L:'#2a1208', m:'#7a5230', M:'#34200f', k:'#180809', K:'#341413',
+    p:'#e8b468', P:'#a9702f', z:'#8a6a34', f:'#f0641c', F:'#ffe08a', r:'#a51a12', G:'#26421a', E:'#162a10', O:'#6e3410', v:'#34163c', V:'#210c28', n:'#2c3d1c', e:'#fff0a0', a:'#1c4548', A:'#102c31',
+    team:[['#a31910', '#5f0d08', '#e8472c'], ['#12508c', '#0a2d55', '#2f86c4']]}
+};
+const ci = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+const dots = (r, ...xy) => xy.map(([x, y]) => ci(x, y, r)).join('');
+const sub = (parts, m) => parts.map(p => [m[p[0]] || p[0], ...p.slice(1)]);
+// Profile head shared by the human-shaped figures: long wayang nose, slit eye
+const FACE = [['s', 'M-1-63L6-61L5-53L-2-53Z'], ['s', 'M-4-69C-2-77 8-77 11-71L20-64L13.500-63C14-61 14-60 12-59C9-56 2-56-1-59C-5-62-5-65-4-69Z'], ['o', 'M6-69L13-67.500', 1.6], ['o', 'M9-60.500L14-61.500', 1.2], ['o', 'M5-72L12-70.500', .9]];
+const ARM = [['s', 'M-3-2L2-3L8 8L18 4L20 8L7 14L3 13Z'], ['g', 'M2 3L5.500 1.500L7 4.500L3.500 6Z'], ['g', 'M14 4L16.500 3L18 7.500L15.500 8.500Z']];
+const CLAW = [['s', 'M-3-3L3-3L10 5L21 1L23 5L9 12L2 9Z'], ['o', 'M21 1L31-4M22 3L33 2M22 5L31 8', 1.5]];
+const LEGS = [['S', 'M-2-27L-9-4L-3-2L-3 0L-16 0L-15-4L-11-27Z'], ['s', 'M-4-27L4-4L14-2L14 0L1 0L0-4L-10-27Z']];
+const GHOST = [['S', 'M-8-30C-14-18-12-8-22 0C-8 0-4-10-2-28Z']];
+const POCONG = [
+  ['w', 'M-11-3C-17-22-16-50-11-65C-7-79 11-79 15-64C20-48 18-20 12-3C7 2-6 2-11-3Z'], ['w', 'M-3-74C-9-82-15-88-8-93C-4-88 0-85 2-85C5-88 10-92 16-89C14-82 9-79 8-74Z'],
+  ['W', 'M-9-20C-12-38-10-54-6-62C-10-46-9-32-4-4C-7-6-8-12-9-20Z'], ['W', 'M4-40C8-28 6-14 4-2C8-8 11-26 8-42Z'],
+  ['z', 'M0-69C7-72 13-68 14-63L21-58L15-56C15-50 10-47 4-48C-4-50-5-65 0-69Z'], ['o', ci(8.5, -62, 2.6)], ['e', ci(9, -62, 1)], ['o', 'M8-52.500L14-54', 1.4],
+  ['t', 'M-5-76C0-73 6-73 10-76L10-71C5-69-1-69-5-71Z'], ['t', 'M-16-40C-6-35 8-35 18-40L18-34C8-30-6-30-16-34Z'], ['T', 'M-13-13C-5-9 7-9 14-13L13-8C6-5-6-5-12-8Z'], ['g', dots(1.2, [-9, -35.5], [0, -33.5], [10, -35.5])]];
+const ART = {
+  tuyul: {h:38, arm:{x:3, y:-17, mode:'swing', parts:[['p', 'M-2-1L2-2L7 4L15 1L17 4L7 8Z'], ['o', 'M14 1L18 0M15 3L19 3M14 5L18 6', 1]]}, parts:[
+    ['l', 'M-5-20C-18-25-22-8-12-4C-5-3-3-12-5-20Z'], ['g', ci(-12, -13, 3.5)], ['p', 'M-4-9L-9-1.500L-9 0L-1 0L1-7Z'], ['p', 'M1-9L6-2L13-1.500L13 0L3 0L-2-7Z'],
+    ['p', 'M-5-18C-2-21 5-21 7-17L6-7L-5-7Z'], ['t', 'M-7-11L8-11L9-4L2-3L-2-6L-8-3Z'], ['p', 'M-9-28C-9-41 13-41 13-28L16-24L12-23C10-16-3-16-7-21C-9-23-9-26-9-28Z'],
+    ['p', 'M-7-27C-12-30-13-22-7-22Z'], ['o', ci(6, -27, 3)], ['e', ci(6.6, -27, 1.3)], ['o', 'M4-21C7-18 11-19 13-22', 1.3], ['h', 'M0-38C-2-43 3-44 3-39Z']]},
+  jenglot: {h:38, arm:{x:2, y:-15, mode:'swing', parts:[['L', 'M-2-1L2-2L8 3L17-1L18 1.500L8 7Z'], ['o', 'M17-1L25-5M18 0L27 0M17 1L25 4', 1.2]]}, parts:[
+    ['h', 'M3-33C-12-40-22-28-20-14C-19-6-26-4-28 1C-20 2-16-2-15-8C-14-2-16 0-13 2C-9 0-9-8-7-14L-2-26Z'], ['L', 'M-3-8L-7 0L-1 0L1-7Z'], ['L', 'M2-8L4-1L9 0L3 0L-1-6Z'], ['l', 'M-4-18L6-18L4-7L-3-7Z'], ['o', 'M-2-15L5-15M-2-12L4-12', .9], ['t', 'M-5-9L6-9L5-4L1-6L-4-3Z'],
+    ['l', 'M-5-25C-4-33 8-34 10-27L15-23L10-21C9-17 0-16-4-19Z'], ['e', ci(5.5, -25.5, 2)], ['o', ci(6, -25.5, .9)], ['o', 'M4-20L12-21', 1], ['w', 'M6-20.500L7.500-15L9-20.800ZM10-21L11.500-16L12.500-21Z'], ['h', 'M-5-24C-8-36 6-40 10-30C4-33 0-31-2-22Z']]},
+  pocong: {h:92, hop:1, hit:'lunge', arm:null, parts:POCONG},
+  api: {h:52, float:9, hit:'lunge', arm:null, parts:[['t', 'M-4-2C-22-4-26-20-18-30C-18-24-14-24-14-28C-16-38-8-44-8-54C0-48 0-42 3-40C5-44 5-48 3-52C14-46 14-36 16-32C19-33 19-36 18-39C28-28 24-6 6-2Z'],
+    ['f', 'M-2-5C-16-7-19-19-13-26C-11-22-8-24-8-29C-8-36-4-39-4-44C2-38 3-34 6-32C9-34 9-37 9-39C17-30 20-8 4-5Z'], ['F', 'M0-7C-11-8-13-17-8-23C-5-20-1-24 0-31C6-26 14-18 11-11C9-8 5-7 0-7Z'],
+    ['o', 'M-5-20L1-17L-4-15Z'], ['o', 'M12-20L6-17L11-15Z'], ['o', 'M-5-12C0-9 8-9 12-12L10-8L7-10L5-7L2-10L0-7L-2-10Z']]},
+  kunti: {h:86, float:7, arm:{x:5, y:-48, mode:'cast', parts:[['w', 'M-5-4L4-5L14 3L12 15L4 10L-4 8Z'], ...sub(CLAW, {s:'p'})]}, parts:[
+    ['h', 'M0-77C-16-80-21-64-19-48C-18-34-25-24-22-8C-17-12-16-18-15-24C-14-16-16-10-12-4C-8-12-9-24-7-34L-1-58Z'], ['w', 'M-8-53C-3-58 6-58 9-53L9-36C14-22 18-10 26-1C18-4 14 2 8-1C3 3-2-3-8 1C-13-4-20-2-26 3C-19-12-12-22-9-37Z'],
+    ['W', 'M0-36C2-22 0-10 2-1C6-10 8-22 5-36Z'], ['W', 'M-8-34C-10-20-16-10-19-2C-12-8-6-20-5-34Z'], ['t', 'M-9-40L9-40L9-35L-9-35Z'], ['t', 'M-7-36C-16-30-16-18-24-12C-14-14-8-24-4-35Z'], ['g', dots(1.1, [-5, -37.5], [0, -37.5], [5, -37.5])],
+    ...sub(FACE, {s:'p'}), ['r', 'M8-61.500L15.500-63L13-57.500C11-57 9-58 8-61.500Z'], ['h', 'M11-72C8-82-8-80-7-66C-8-58-4-54-2-50C0-56-3-62 0-68C3-72 7-73 11-72Z'], ['r', ci(-3, -74, 3)], ['g', ci(-3, -74, 1.2)]]},
+  sundel: {h:84, lean:.14, back:{x:-3, y:-50, parts:sub(CLAW, {s:'p'})}, arm:{x:5, y:-50, mode:'swing', parts:[['t', 'M-5-3L4-5L12 3L9 13L2 10Z'], ...sub(CLAW, {s:'p'})]}, parts:[
+    ['h', 'M4-78C-14-84-24-72-30-60C-36-50-46-48-50-40C-40-42-34-44-30-48C-34-38-40-34-42-26C-30-32-22-42-16-50L-3-62Z'], ['P', 'M-4-28L-18-8L-13-5L-14-3L-27-2L-26-7L-13-28Z'], ['p', 'M-4-28L8-6L19-3L19-1L6-1L4-6L-10-26Z'],
+    ['T', 'M-10-41L8-41C13-30 12-20 6-13C2-18-3-16-5-10C-11-12-17-10-22-14C-15-22-13-32-10-41Z'], ['g', 'M-11-34L9-32M-14-26L10-22M-18-18L6-14', 1.2], ['t', 'M-9-55C-3-59 6-58 9-53L8-39L-10-39Z'], ['o', 'M-12-53C-5-55-1-50-2-45C-3-40-8-39-12-41Z'], ['w', 'M-11-50L-4-49M-11-46L-3-45.500M-10-42.500L-4-42', 1.3],
+    ...sub(FACE, {s:'p'}), ['h', 'M12-71C9-82-8-82-8-67L-4-58C-2-62-3-66 1-70C4-73 8-73 12-71Z'], ['w', dots(1.5, [-7, -72], [-4, -76], [0, -78.5], [4, -78.8], [8, -77])]]},
+  jelang: {h:86, hop:.35, hit:'sway', arm:null, parts:[['l', 'M0 2L0-52', 4.5], ['l', 'M-36-47L36-47', 3.6], ['g', 'M-34-47L-44-52M-34-47L-45-47M-34-47L-43-41M34-47L44-52M34-47L45-47M34-47L43-41', 1.5],
+    ['t', 'M-28-55L28-55L30-40L13-38L15-13L7-17L1-11L-5-17L-14-12L-13-38L-30-40Z'], ['T', 'M-3-55L5-55L4-15L-2-15Z'], ['w', 'M7-34L14-34L14-26L7-26Z'], ['o', 'M6-32L8-32M6-28L8-28M13-32L15-32M13-28L15-28', .9],
+    ['L', ci(1, -67, 13.5)], ['l', 'M-10-72C-6-82 10-82 13-71C6-76-4-76-10-72Z'], ['w', 'M2-71L8-65M8-71L2-65M10-71L14-67M14-71L10-67', 1.7], ['w', 'M2-60L14-60M4-62L4-58M8-62L8-58M12-62L12-58', 1.3], ['g', 'M-6-79L-12-88M0-81L-2-92M6-81L8-91', 1.8], ['m', 'M-10-38L-10-30L-12-28L-8-28L-10-30', 1.3]]},
+  santet: {h:86, arm:{x:5, y:-50, mode:'cast', parts:[['k', 'M-5-4L4-5L12 5L8 14L-2 9Z'], ...ARM, ['w', 'M19-8C19-13 27-13 27-8L31-4L27-2L28 8L24 4L19 8L20-2L16-4Z'], ['t', 'M19-2L27-2L27 2L19 2Z'], ['m', 'M22-10L30-18M24-5L35-9M22 1L33 5', 1.4], ['r', dots(1.6, [30, -18], [35, -9], [33, 5])]]}, parts:[
+    ['k', 'M-11-52C-3-58 7-57 10-51L13-5L18 0L-20 0L-16-6Z'], ['K', 'M-2-53L5-53L8-2L-2-2Z'], ['t', 'M-12-32L12-32L12-27L-13-27Z'], ['t', 'M-10-28C-18-20-18-10-24-4C-14-8-9-18-6-28Z'], ['g', dots(1.6, [1, -47], [1.5, -41], [2, -35])], ...FACE, ['W', 'M3-59L14-61C15-53 12-46 8-42C6-48 4-54 3-59Z'],
+    ['t', 'M-7-67C-8-79 12-82 14-70L4-72Z'], ['T', 'M-6-68C-14-70-15-62-12-60C-9-62-7-64-5-65Z'], ['g', 'M-6-67L14-71', 1.5]]},
+  kunci: {h:86, arm:{x:5, y:-50, mode:'cast', parts:[...ARM, ['g', 'M19 6L19 12M13 12L25 12', 1.4], ['l', 'M11 12L27 12L24 22L14 22Z'], ['g', 'M10 11L28 11L28 14L10 14Z'], ['f', dots(2, [15, 10], [19, 9], [23, 10])], ['W', 'M18 6C12 0 24-6 18-13C12-19 22-24 18-30', 2.4]]}, parts:[
+    ['l', 'M-19-56L-19 0', 2], ...LEGS, ['T', 'M-11-40L9-40L10-10L3-7L-12-9Z'], ['g', 'M-10-32L-4-38M-10-22L6-38M-10-12L9-30M0-10L9-19', 1.1], ['w', 'M-10-54C-4-58 5-58 9-53L9-37L-11-37Z'], ['t', 'M-7-55L-7-37M-3-56L-3-37M1-56L1-37M5-56L5-37', 1.5], ['g', 'M-11-41L9-41', 2], ...FACE, ['W', 'M8-60L14-61L13-53L9-55Z'],
+    ['l', 'M-6-66C-7-79 12-81 14-70C8-73-1-72-6-66Z'], ['L', 'M-6-67C-12-69-13-62-9-61Z'], ['g', 'M-5-67C1-72 8-73 14-71', 1.3]]},
+  babi: {h:56, arm:null, hit:'lunge', gallop:1, parts:[['K', 'M-22-22L-26-8L-30-2L-30 0L-20 0L-14-20Z'], ['K', 'M12-18L18-8L16-2L16 0L26 0L26-8L22-20Z'], ['k', 'M-34-28C-42-34-44-26-40-24C-46-22-44-30-40-32', 1.8],
+    ['k', 'M-36-24C-38-42-20-50-4-48C10-52 22-46 28-40C36-40 44-32 48-26L51-19L44-15C38-11 30-12 26-16L20-14L14-2L16 0L4 0L4-14L-14-14L-18-4L-16 0L-28 0L-30-12C-34-16-36-20-36-24Z'], ['h', 'M-30-42L-28-52L-22-45L-18-56L-12-48L-6-58L0-49L8-57L12-48L20-54L22-44C6-50-14-48-30-42Z'],
+    ['t', 'M-26-45C-14-50-2-49 6-47L8-24L-2-19L-10-24L-20-19L-28-26Z'], ['g', 'M-27-29L-19-23L-10-28L-2-23L8-28', 1.6], ['g', ci(-9, -37, 4.5)], ['o', 'M-11-39L-7-39L-7-35L-11-35Z'], ['K', 'M20-43C20-54 28-54 30-44Z'], ['e', ci(35, -32, 2.4)], ['o', ci(35.6, -32, 1.1)], ['w', 'M42-19C44-30 52-32 54-38C56-28 50-18 45-15Z'], ['r', ci(48.5, -22, 1.6)], ['g', dots(2.4, [22, -18], [26, -22], [28, -27])]]},
+  parakang: {h:62, arm:{x:22, y:-34, mode:'swing', parts:[['k', 'M-7-6L5-7L12 8L14 24L24 30L22 34L8 33L0 12Z'], ['e', 'M22 30L31 31M22 32L30 35M20 33L26 38', 1.6]]}, parts:[
+    ['K', 'M-20-30L-34-14L-28-8L-34-2L-34 0L-20 0L-16-12L-8-24Z'], ['k', 'M-30-34C-46-40-48-58-40-64C-42-52-34-46-26-44Z'], ['k', 'M-34-28C-34-48-12-58 8-54C22-62 34-60 40-50L54-40L50-34L40-32C34-26 26-24 18-24L10-22L-4-20L-6-10L4-3L4 0L-12 0L-18-14C-28-16-34-20-34-28Z'],
+    ['h', 'M-14-52L-12-64L-4-56L2-70L10-58L18-72L24-60L34-66L34-55C20-60 2-56-14-52Z'], ['t', 'M14-55L26-58L30-28L18-25Z'], ['g', dots(1.7, [20, -51], [21.5, -43], [23, -35])], ['e', 'M34-50L43-47L36-44Z'], ['o', ci(38.5, -47, 1.1)], ['r', 'M38-38L53-39L48-34L40-33Z'], ['w', 'M42-39L43.500-34.500L45-39ZM48-39L49-35.500L50.500-39Z'], ['g', 'M-26-40C-20-46-12-48-6-48M-26-33C-18-40-8-42 0-42', 1.2]]},
+  wewe: {h:104, arm:{x:9, y:-62, mode:'reach', parts:[['t', 'M-6-6L6-7L18 4L14 18L2 12Z'], ['s', 'M12 4L34 2L46-6L49-1L38 10L14 15Z'], ['o', 'M47-5L59-11M49-2L61-2M48 1L58 7', 1.8], ['g', 'M30 2L34 1.500L37 10L33 11Z']]}, parts:[
+    ['h', 'M2-98C-22-104-32-84-30-62C-29-42-38-26-34-8C-28-12-26-20-24-30C-22-18-26-8-20-2C-14-14-14-34-10-50L-3-76Z'], ['S', 'M-10-14L-15-3L-9 0L2 0L2-14Z'], ['s', 'M4-14L6-4L18-2L18 0L3 0L0-12Z'],
+    ['T', 'M-18-48C-10-54 8-54 14-47C20-32 20-18 15-9C8-13 2-7-4-11C-10-7-16-9-22-7C-26-20-24-36-18-48Z'], ['g', 'M-22-30C-8-24 8-24 18-30M-24-20C-10-14 6-14 18-20', 1.5], ['t', 'M-17-70C-8-76 8-76 15-68C20-58 18-50 14-45L-19-45C-24-54-22-64-17-70Z'], ['g', 'M-21-50L17-50L16-44L-20-44Z'], ['v', 'M-16-70L-6-74L17-50L12-45Z'],
+    ['at', -1, -14, [['s', 'M-3-64L7-62L6-53L-4-53Z'], ['s', 'M-6-70C-4-80 9-81 13-74L24-65L15-63C17-60 16-57 13-56C9-52 1-53-3-57C-7-61-7-66-6-70Z'], ['o', ci(9, -69.5, 3)], ['e', ci(9.5, -69.5, 1.3)], ['o', 'M4-75L14-73M1-66L4-64M0-63L3-61', 1.2], ['o', 'M7-59C10-57 13-58 15-61', 1.5], ['w', 'M10-58.500L11.500-54.500L13-59Z']]],
+    ['h', 'M14-88C10-102-12-98-10-82C-12-74-6-70-5-66C-2-72-5-78-1-84C4-89 9-90 14-88Z'], ['W', 'M4-96C-4-94-8-88-9-80M8-95C0-92-4-86-5-76', 1.4], ['n', 'M-12-90C-18-98-10-102-6-96Z']]},
+  cindaku: {h:94, lean:.12, back:{x:-5, y:-58, parts:[['S', 'M-5-5L5-6L14 6L26 2L28 8L13 16L3 12Z'], ['w', 'M26 2L35-3L29 4ZM27 5L37 4L28 8Z']]}, arm:{x:8, y:-58, mode:'swing', parts:[['O', 'M-6-6L6-7L15 6L28 1L31 8L14 17L3 12Z'], ['o', 'M4-1L10-4M8 5L14 2M18 12L17 5', 1.8], ['w', 'M28 1L38-4L31 4ZM30 4L41 3L31 8ZM29 7L38 11L28 10Z']]}, parts:[
+    ['O', 'M-14-38C-30-36-40-46-36-60C-34-66-28-66-28-60C-30-52-24-46-12-46Z'], ['o', 'M-34-57L-29-56M-34-50L-28-52M-26-44L-24-49', 2], ['S', 'M-4-30L-18-10L-12-5L-14 0L-28 0L-27-6L-18-32Z'], ['O', 'M-6-30L8-8L20-3L20 0L5 0L3-7L-14-28Z'],
+    ['t', 'M-15-44L12-44C18-34 17-24 12-17C6-22 0-20-3-14C-9-18-16-17-21-20C-17-28-17-36-15-44Z'], ['g', 'M-17-32L15-30M-19-24L13-21', 1.4], ['O', 'M-15-64C-7-70 9-70 14-62L11-42L-13-42Z'], ['w', 'M2-66C8-66 11-62 11-56L8-43L-1-43C2-50 3-58 2-66Z'], ['o', 'M-14-60L-5-58M-14-53L-4-52M-13-47L-5-47', 2], ['g', 'M-15-45L12-45L12-41L-15-41Z'],
+    ['O', 'M-10-72C-12-88 2-94 14-88C22-86 26-80 32-76L34-70L28-66C26-60 14-58 6-62C-4-60-9-64-10-72Z'], ['O', 'M-8-84C-14-94-4-98 0-90Z'], ['w', 'M16-72C22-76 30-76 33-72L28-66C24-62 16-62 13-65Z'], ['e', 'M12-80L20-78L13-75Z'], ['o', ci(16, -77.6, 1.3)], ['h', 'M30-77L35-74L31-72Z'], ['o', 'M-6-80L2-78M-8-74L2-72M0-89L4-83M8-90L9-84', 2.1], ['r', 'M18-68L31-70L27-65L19-64Z'], ['w', 'M20-68L21.500-64L23-68.500ZM27-69.500L28-66L29.500-70Z']]},
+  kuyang: {h:60, float:58, hit:'lunge', arm:null, parts:[['h', 'M6-60C-18-70-36-58-48-60C-42-54-36-52-30-52C-40-46-52-46-60-38C-48-36-38-40-28-42C-36-34-44-30-46-22C-32-26-20-36-10-40Z'],
+    ['t', 'M-4-24C-10-14-18-12-18-4C-18 2-12 2-12-2C-12-6-6-8-2-14Z'], ['T', 'M2-24C2-12-4-6 0 2C4 10 10 4 7 0C4-4 8-12 10-22Z'], ['t', 'M9-24C12-14 20-14 22-7C23-2 18 0 17-4C16-8 10-8 8-14Z'], ['T', 'M-8-26C-18-24-26-28-30-22C-33-17-28-14-26-18C-23-21-14-18-8-18Z'], ['r', 'M-2-22C-8-26-12-16-3-10C6-16 4-26-2-22Z'], ['g', dots(1.5, [-15, -3], [3, 1], [19, -5], [-28, -19])],
+    ['p', 'M-10-38C-14-60 14-66 22-50L36-40L26-37C28-32 24-27 18-26C8-20-8-24-10-38Z'], ['e', ci(14, -44, 4)], ['o', ci(15.2, -44, 1.8)], ['o', 'M6-51L21-50', 1.8], ['r', 'M12-32C18-30 24-32 27-36L24-28C20-26 14-27 12-32Z'], ['w', 'M16-31.500L18-26.500L20-32ZM22-33L23-28.500L25-34.500Z'], ['g', ci(-3, -33, 3)], ['h', 'M22-52C14-68-16-66-13-42C-12-34-8-30-8-26C-2-36-6-46 2-52C8-56 16-55 22-52Z'], ['t', 'M-6-60a4 4 0 1 0 8-3a4 4 0 1 0-8 3Z']]},
+  leak: {h:100, arm:{x:8, y:-56, mode:'cast', parts:[['w', 'M-5-5L5-6L12 4L9 13L0 10Z'], ['s', 'M4 2L10 8L20 2L23 6L10 15L3 11Z'], ['o', 'M21 1L31-5M23 4L34 2M22 6L31 10', 1.7], ['f', 'M26-6C20-14 26-20 29-28C32-20 40-16 36-8C34-3 29-2 26-6Z'], ['F', 'M28-7C25-12 29-16 30-20C33-15 36-12 33-8Z']]}, back:{x:-6, y:-56, parts:[['s', 'M-3-3L3-4L8-14L18-20L20-16L12-8L4 4Z'], ['o', 'M18-20L26-28M20-18L30-22', 1.6]]}, parts:[
+    ['W', 'M0-96C-26-100-34-80-30-62C-36-54-34-44-38-36C-30-38-26-44-25-50C-24-40-28-34-24-26C-16-34-16-48-12-58L-3-76Z'], ['S', 'M-4-24L-13-4L-7 0L-21 0L-19-5L-14-26Z'], ['s', 'M0-24L7-5L17-2L17 0L3 0L1-5L-8-22Z'],
+    ['w', 'M-15-42L13-42L16-14L8-18L2-10L-5-18L-12-11L-19-16Z'], ['o', 'M-15-42L-8-42L-9-35L-16-35ZM-1-42L6-42L6-35L-1-35ZM-9-35L-1-35L-1-28L-9-28ZM6-35L13.500-35L14-28L6-28ZM-17-28L-9-28L-10-21L-18-21ZM-1-28L6-28L7-21L-1-21Z'], ['t', 'M-14-62C-6-67 8-67 13-60L12-40L-14-40Z'], ['T', 'M0-65L7-64L5-40L-1-40Z'], ['g', 'M-15-45L13-45L13-40L-15-40Z'], ['g', 'M-13-59C-4-52 6-52 12-58', 2],
+    ['s', 'M-11-74C-14-92 12-98 19-84L30-74L22-71C24-66 20-60 13-60C2-56-10-62-11-74Z'], ['w', ci(12, -80, 5.5)], ['o', ci(13.5, -80, 2.4)], ['o', 'M3-88L19-87', 2.4], ['w', 'M8-67L10-74L13-67ZM18-67L21-75L23-69Z'], ['r', 'M12-66C20-64 24-58 22-48C21-40 25-36 23-30C17-36 16-44 16-52C16-58 14-62 9-63Z'], ['f', 'M22-34C26-30 25-24 20-22C17-26 18-31 22-34Z'], ['g', 'M-8-86C0-98 14-96 19-86C10-90 0-90-8-86Z'], ['t', ci(6, -94, 3.2)], ['g', ci(-9, -72, 3.4)]]},
+  suanggi: {h:102, arm:{x:5, y:-60, mode:'cast', parts:[['L', 'M19-40L21 60', 3], ['w', 'M12-40C10-54 30-54 28-40L25-34L15-34Z'], ['o', dots(2.4, [17, -43], [24, -43])], ['o', 'M18-37L23-37', 1.2], ['t', 'M13-34L27-34L30-20L24-26L20-18L16-26L10-20Z'], ...sub(ARM, {s:'L'})]}, parts:[
+    ['L', 'M-4-20L-10-3L-5 0L-17 0L-15-4L-12-22Z'], ['l', 'M0-20L5-4L15-2L15 0L2 0L0-5L-6-18Z'], ['g', 'M-13-40L12-40L19-13L14-17L11-9L6-16L2-7L-3-16L-8-8L-12-16L-20-11Z'], ['l', 'M-9-38L-13-15M-3-38L-4-15M3-38L4-15M8-38L12-15', 1.3],
+    ['T', 'M-14-64C-6-70 8-70 12-63C16-52 14-44 12-38L-14-38C-18-48-18-56-14-64Z'], ['t', 'M-14-64C-28-58-34-40-32-22L-27-27L-25-18L-20-25L-17-17L-13-27C-12-40-12-52-8-64Z'], ['g', 'M-27-40L-22-30M-24-50L-18-38M-19-58L-14-48', 1.4], ['w', dots(1.9, [-8, -62], [-3, -59], [2, -58.5], [7, -60.5])], ['at', 0, -9, sub(FACE, {s:'L', S:'L', o:'w'})], ['e', ci(9.5, -77, 2.8)], ['o', ci(10, -77, 1)], ['w', 'M2-72L12-71M1-69L10-68', 1.2],
+    ['h', 'M-7-74C-12-92 14-96 14-80C8-83-1-82-4-72Z'], ['t', 'M-6-84C-12-98-20-98-22-104C-12-106-4-98 0-88Z'], ['g', 'M1-88C-2-102-8-106-6-112C2-108 8-98 7-88Z'], ['t', 'M8-88C10-100 8-106 14-110C18-102 16-94 13-86Z'],
+    ['at', -22, -60, [['K', 'M-8 0C-12-14-6-22 0-22C6-22 12-14 8 0L2 6L-4 6Z'], ['K', 'M-7-18L-9-26L-2-21ZM7-18L9-26L2-21Z'], ['e', dots(2.8, [-3, -14], [4, -14])], ['o', dots(1.2, [-3, -14], [4, -14])], ['g', 'M-1-11L2-11L.5-7Z'], ['W', 'M-4-4L4-4M-3 0L3 0', 1.1]]]]},
+  gender: {h:122, arm:{x:10, y:-78, mode:'smash', rest:.28, parts:[['K', 'M-10-8L8-10L20 10L36 4L44 12L42 22L22 26L6 22Z'], ['s', 'M36 4L50 0L56 8L52 18L42 22Z'], ['h', 'M-6 4L-8 14L0 10L0 22L8 16L12 28L18 20L26 30L28 22Z'], ['o', 'M54 4L63 2M56 10L65 12M53 17L60 22', 2.2], ['g', 'M32 4L37 3L43 22L37 24Z']]}, parts:[
+    ['k', 'M-8-38L-22-8L-12-4L-12 0L-36 0L-34-8L-28-40Z'], ['K', 'M-10-38L8-9L24-4L24 0L0 0L-3-9L-24-36Z'], ['h', 'M-26-14L-34-10L-28-20L-36-20L-28-28ZM0-12L-8-12L-4-20L-12-22L-6-28Z'], ['t', 'M-28-50L18-50C24-38 22-26 14-18L4-28L-6-14L-16-28L-30-16C-34-28-32-42-28-50Z'], ['g', 'M-30-54L20-54L20-47L-30-47Z'],
+    ['k', 'M-30-84C-16-98 12-96 22-82C32-68 28-58 20-50L-30-50C-40-62-40-74-30-84Z'], ['s', 'M2-84C14-84 22-74 18-60C12-52 0-52-4-58C2-66 4-76 2-84Z'], ['S', 'M6-72L16-72M6-64L15-64', 1.6], ['h', 'M-34-74L-42-70L-34-66L-42-58L-32-58L-36-50L-24-54L-22-62Z'],
+    ['h', 'M-16-92C-38-88-42-116-22-126C-22-118-16-118-12-122C-12-132 4-136 12-128C6-128 8-122 14-120C26-118 28-106 22-100Z'], ['K', 'M-14-104C-10-122 16-120 22-108L36-100L27-95C30-88 26-78 14-77C0-74-14-82-14-104Z'], ['s', 'M8-112C16-114 22-108 24-104L34-100L26-96C28-88 22-80 14-80C6-84 4-100 8-112Z'], ['e', ci(16, -104, 4)], ['r', ci(17, -104, 1.9)], ['o', 'M6-110L24-108', 3], ['o', 'M8-88C14-84 22-86 27-92L25-84C19-79 11-80 8-88Z'], ['w', 'M11-87L13-96L17-86ZM21-87L25-96L26-89Z'], ['g', ci(-10, -94, 3.8)]]},
+  begu: {h:118, arm:{x:6, y:-84, mode:'reach', parts:[['k', 'M-4-4L4-5L14 18L34 20L52 14L54 19L36 28L10 26Z'], ['o', 'M52 15L66 10M54 18L69 18M52 20L65 26', 1.8], ['g', 'M30 20L34 19.500L35 27L31 28Z']]}, back:{x:-5, y:-84, parts:[['K', 'M-4-3L3-4L8 20L24 34L22 39L4 26Z'], ['o', 'M23 35L32 42M22 38L28 47', 1.7]]}, parts:[
+    ['K', 'M-3-46L-9-22L-13-4L-7-1L-7 0L-20 0L-18-5L-15-24L-11-48Z'], ['k', 'M-2-46L4-24L6-4L17-1L17 0L2 0L0-4L-4-22L-11-44Z'], ['k', 'M-10-88C-5-93 6-93 9-87L6-64L8-42L-12-42L-8-64Z'], ['o', 'M-5-82L5-82M-5-76L4-76M-5-70L4-70', 1.4], ['t', 'M-14-46L10-46C13-38 11-30 8-26L2-32L-3-24L-8-32L-15-28Z'], ['g', 'M-14-42L10-42M-15-35L10-35', 1.4],
+    ['t', 'M-11-90L-3-93L11-48L12-30L5-32L3-48Z'], ['T', 'M-8-86L-1-90M-5-76L2-80M-2-66L6-70M1-56L9-59', 2.2], ['w', 'M5-32L4-26M8-31.500L8-25M11-30.500L12-24', 1.3],
+    ['k', 'M-2-96L5-96L4-88L-3-88Z'], ['k', 'M-6-104C-5-116 9-118 13-108L24-99L15-97C16-92 12-89 8-90C-2-90-7-94-6-104Z'], ['e', ci(8, -106, 3)], ['r', ci(8.6, -106, 1.2)], ['w', 'M4-97L16-99L13-92L10-96L8-91L6-95Z'], ['h', 'M12-110C8-124-12-120-12-104C-12-94-18-88-16-78C-10-84-8-94-6-100C-4-108 4-112 12-110Z']]},
+  ijo: {h:142, arm:{x:16, y:-92, mode:'smash', rest:.28, parts:[['G', 'M-13-10L10-13L26 12L46 4L56 14L54 28L28 32L6 26Z'], ['G', 'M46 2L62-2L70 8L66 22L54 28Z'], ['o', 'M60 4L68 8M58 12L67 15M56 20L63 22', 1.6], ['g', 'M2 4L16-2L22 8L8 15Z'], ['g', 'M40 4L47 2L56 27L48 29Z'], ['r', ci(12, 6, 3)]]}, back:{x:-22, y:-90, parts:[['E', 'M-8-8L8-9L10 14L22 34L14 44L-4 18Z'], ['l', 'M8 34C-6 40-10 60 6 66C26 70 36 52 26 38Z'], ['g', 'M6 34L28 38L26 44L6 40Z'], ['g', dots(3, [12, 31], [19, 30], [25, 34])]]}, parts:[
+    ['E', 'M-10-42L-26-9L-14-4L-14 0L-42 0L-40-9L-32-44Z'], ['G', 'M-12-42L10-10L28-4L28 0L0 0L-4-10L-28-40Z'], ['g', 'M-38-12L-24-12L-25-7L-39-7ZM-4-13L9-13L11-8L-3-8Z'], ['t', 'M-34-56L22-56C30-42 28-28 18-20L6-32L-6-14L-18-32L-36-18C-42-32-38-48-34-56Z'], ['g', 'M-36-24L-18-40L-6-24L6-40L18-28', 1.8], ['g', 'M-37-62L25-62L25-53L-37-53Z'], ['r', dots(2.6, [-26, -57.5], [-12, -57.5], [2, -57.5], [16, -57.5])],
+    ['G', 'M-34-100C-16-114 16-112 26-98C38-80 34-68 24-58L-36-58C-48-74-46-90-34-100Z'], ['E', 'M-30-64C-10-56 10-58 24-66C20-60 16-58 10-58L-28-58Z'], ['o', ci(4, -72, 2.2)], ['g', 'M-26-104C-12-86 12-86 24-100L24-92C12-76-14-76-30-94Z'], ['r', dots(3, [-12, -87], [0, -84.5], [12, -87])],
+    ['h', 'M-18-110C-46-104-52-138-28-148C-30-138-20-140-18-146C-12-156 10-156 16-146C8-146 10-140 18-138C32-134 34-120 26-114Z'], ['G', 'M-18-122C-12-142 18-140 26-126L44-114L32-109C36-100 30-90 16-88C-4-84-18-98-18-122Z'], ['G', 'M-14-118C-28-124-28-106-14-106Z'], ['g', ci(-19, -103, 4)], ['w', ci(16, -123, 6)], ['o', ci(18, -123, 2.6)], ['o', 'M6-132L28-129', 3.4], ['o', 'M8-102C16-96 28-98 35-106L32-97C24-90 12-92 8-102Z'], ['w', 'M11-101L14-114L19-99ZM26-101L31-113L33-104Z'], ['g', 'M-16-130C-6-146 16-146 26-132C14-138-4-138-16-130Z'], ['r', ci(8, -139, 3)]]},
+  andong: {h:118, arm:null, hit:'lunge', gallop:1, parts:[['l', 'M-40-34L44-36', 3.4], ['L', 'M-62-44L-6-44L-10-26L-58-26Z'], ['t', 'M-64-52L-4-52L-6-42L-62-42Z'], ['g', 'M-62-47L-5-47', 1.6], ['L', 'M-60-52L-60-98M-8-52L-8-98', 3], ['at', -36, -42, POCONG.slice(0, -1), .62], ['at', -18, -42, POCONG.slice(0, -1), .62], ['t', 'M-72-98C-60-116-10-116 4-98L0-92L-6-98L-12-92L-19-98L-26-92L-34-98L-42-92L-50-98L-58-92L-66-98Z'], ['g', 'M-70-98L3-98', 1.8],
+    ['g', 'M-2-70L-2-62M-7-62L3-62L2-52L-6-52Z', 1.6], ['F', ci(-2, -57, 3.4)], ['L', ci(-44, -18, 18), 4], ['g', 'M-44-34L-44-2M-60-18L-28-18M-55-29L-33-7M-33-29L-55-7', 2], ['g', ci(-44, -18, 4)], ['L', ci(-10, -12, 12), 3.4], ['g', 'M-10-22L-10-2M-20-12L0-12M-17-19L-3-5M-3-19L-17-5', 1.6],
+    ['K', 'M18-30L8-14L12-2L8 0L18 0L20-12L30-26Z'], ['K', 'M44-28L56-18L66-20L68-16L54-11L40-22Z'], ['k', 'M10-40C18-50 40-50 50-48C54-60 58-68 66-74L67-82L72-74C80-68 86-60 88-54L83-48C78-51 74-52 70-51C68-42 64-34 58-28L66-14L66-2L70 0L60 0L60-12L48-24C36-20 26-20 18-24L8-12L4-2L6 0L-4 0L0-14L10-30C8-34 8-37 10-40Z'], ['h', 'M48-46C50-62 56-70 66-76C61-64 59-56 56-46Z'], ['h', 'M11-42C0-46-4-30 2-20C4-28 8-34 13-36Z'], ['e', ci(76, -65, 2.4)], ['r', 'M70-72L75-52M78-64L71-56', 1.7], ['t', 'M60-84C58-94 66-96 68-102C74-94 74-88 70-80Z'], ['w', 'M24-44L24-30M30-45L30-29M36-45L36-29M42-44L42-31', 1.5]]},
+  glundung: {h:32, roll:14, arm:null, parts:[['s', 'M11-19L24-13L12-10Z'], ['s', ci(0, -14, 14)], ['S', 'M-12-9C-9 2 9 2 12-8C6-2-6-2-12-9Z'], ['w', ci(4, -19, 4) + ci(-5, -18, 3)], ['o', ci(5.2, -19, 1.8) + ci(-4.2, -18, 1.4)], ['o', 'M-9-12C-4-9 6-9 12-14C11-4 5 0-1-1C-5-2-8-6-9-12Z'], ['w', 'M-7-10.500L-5-6L-2-9.600L1-5L4-9.800L7-6L10-12Z'], ['t', 'M-14-17C-12-31 11-31 14-18C6-25-6-25-14-17Z'], ['t', 'M-12-22C-20-24-24-20-27-23C-25-15-18-15-12-17Z'], ['g', dots(1.2, [-7, -24], [0, -26], [7, -24.500])]]},
+  ebu: {h:50, arm:{x:4, y:-25, mode:'swing', parts:[['l', 'M-4-3L3-4L11 5L22 0L25 5L12 13L3 8Z'], ['o', 'M23 1L30-2M25 3L32 2M24 5L31 7', 1.2]]}, parts:[['L', 'M-5-12L-13-2L-13 0L-3 0L0-11Z'], ['l', 'M0-13L6-3L14-2L14 0L2 0L-4-11Z'], ['l', 'M-12-26C-8-36 8-36 13-26C16-18 12-10 6-9L-8-9C-14-14-15-20-12-26Z'], ['S', 'M2-28C10-28 13-20 8-13C2-11-1-14 0-20Z'], ['L', 'M-13-26L-19-22L-12-20L-17-15L-10-14ZM-11-31L-17-31L-10-26Z'],
+    ['t', 'M-11-14L11-14L14-5L9-8L6-3L1-8L-4-3L-7-8L-12-5Z'], ['l', 'M-9-38C-9-52 12-54 15-42L23-37L15-34C13-28-3-27-7-32C-9-34-9-36-9-38Z'], ['o', 'M0-34C6-31 13-32 18-36C16-28 8-26 2-29Z'], ['w', 'M3-33L5-29.500L7-32.600ZM10-32.800L12-29.500L14-34Z'], ['w', ci(8, -42, 3.4)], ['o', ci(9, -42, 1.5)], ['L', 'M-9-40C-16-44-14-50-9-50C-10-58-2-58 0-55C4-60 10-57 10-52C14-52 15-48 14-46C6-50-2-50-9-40Z'], ['o', 'M4-47L13-46', 1.6], ['g', 'M-6-29C0-25 6-25 12-29', 1.8]]},
+  memedi: {h:100, hop:.3, hit:'sway', arm:null, parts:[['l', 'M0 2L0-60', 5], ['l', 'M-38-66L38-58', 3.8], ['g', 'M-38-66L-50-74M-38-66L-52-66M-38-66L-49-58M38-58L50-64M38-58L51-57M38-58L48-49', 1.8], ['t', 'M-30-74L32-66L33-50L17-50L21-16L13-21L7-12L0-21L-8-12L-14-21L-20-16L-16-54L-31-58Z'], ['T', 'M-12-58L-2-57L-3-45L-13-46ZM6-38L16-37L17-26L7-27Z'], ['w', 'M-13-55L-3-54M-12-49L-3-48M7-35L16-34M7-30L17-29', 1.1],
+    ['g', 'M-16-22L-18-10M-10-18L-12-5M-3-18L-3-4M4-16L5-4M11-20L14-7', 1.8], ['m', 'M-28-56L-28-46L-32-46L-32-36L-24-36L-24-46L-28-46ZM28-50L28-42L24-42L24-32L32-32L32-42L28-42Z'], ['w', 'M-12-72C-14-88 14-90 16-76C17-66 10-60 2-60C-6-60-11-64-12-72Z'], ['o', ci(5, -77, 2.6) + ci(12, -76.500, 2.2)], ['o', 'M0-68L14-70M2-70L3-66M6-70.500L7-66.500M10-71L11-67', 1.3], ['g', 'M-26-80L2-106L32-82C16-88-8-88-26-80Z'], ['l', 'M-14-86L4-92L20-87M-4-96L10-96', 1.2], ['r', 'M-9-61L12-61L10-55L4-58L-2-54L-8-57Z']]},
+  bunian: {h:90, float:3, arm:{x:5, y:-51, mode:'swing', parts:[...ARM, ['m', 'M18 6C24-6 38-10 46-4C38-4 34 0 30 6C26 10 22 11 18 10Z'], ['g', 'M15 4L20 2L22 9L17 11Z']]}, parts:[['n', 'M-9-42L8-42C14-28 16-12 22 1C12-3 6 3-1-1C-8 3-14-2-21 2C-16-12-12-28-9-42Z'], ['g', 'M-12-28L12-26M-15-16L16-13M-18-6L19-3', 1.2], ['g', dots(1.4, [-4, -34], [4, -33], [-6, -22], [4, -20], [-8, -10], [6, -8])], ['n', 'M-9-54C-4-59 5-59 9-53L8-39L-9-39Z'], ['t', 'M-10-54L-3-58L11-40L6-36Z'], ['t', 'M-8-42C-20-36-24-20-34-14C-22-14-12-24-4-36Z'], ...sub(FACE, {s:'p'}), ['t', 'M13-72C8-86-12-84-14-66C-16-52-24-44-28-34C-18-38-8-48-6-58C-4-66 2-72 13-72Z'], ['g', 'M-6-73C0-80 8-80 14-73L13-70C7-75 0-75-5-69Z'], ['g', 'M2-79L5-90L8-79ZM-4-77L-5-86L0-79ZM10-77L14-85L13-75Z'], ['r', ci(5, -82, 1.7)]]},
+  samak: {h:78, hit:'lunge', arm:null, parts:[['l', 'M-18-2C-26-26-10-44-18-66C-20-76-8-82-2-74C4-68 14-72 20-66C12-44 26-26 18-2C8 4-8 4-18-2Z'], ['g', 'M-18-60L18-52M-14-50L16-42M-17-40L17-32M-20-30L20-22M-21-20L21-12M-19-10L19-3', 1.3], ['L', 'M14-60L-14-54M16-50L-14-44M17-40L-18-33M20-30L-21-23M21-20L-20-13M19-11L-18-4', 1.3], ['t', 'M-17-66L20-66L18-58L-16-58ZM-20-12L20-12L18-4L-18-4Z'], ['g', 'M-16 1L-18 8M-9 2L-10 9M-2 3L-2 10M5 3L6 10M12 2L14 9', 1.5], ['L', ci(-9, -71, 7)], ['l', ci(-9, -71, 3.2)], ['e', 'M-2-46C2-52 12-51 16-45C11-41 2-41-2-46Z'], ['o', ci(8, -46, 2.2)], ['o', 'M-4-34C4-28 12-29 18-35C16-24 2-22-4-34Z'], ['w', 'M0-32L3-27L6-30.500ZM9-30.800L12-27L15-33Z']]},
+  aul: {h:94, arm:{x:7, y:-56, mode:'swing', parts:[['K', 'M-6-6L6-7L14 6L27 1L30 8L14 17L3 12Z'], ['w', 'M27 1L37-4L30 4ZM29 4L40 3L30 8ZM28 7L37 11L27 10Z'], ['g', 'M10 3L15 1L18 13L13 15Z']]}, back:{x:-6, y:-56, parts:[['k', 'M-4-5L5-6L12 8L24 14L21 21L6 18Z']]}, parts:[['k', 'M-12-34C-28-32-36-44-34-56C-28-48-22-46-12-44Z'], ['k', 'M-4-30L-16-12L-11-5L-13 0L-26 0L-25-6L-18-32Z'], ['K', 'M-6-30L6-10L18-3L18 0L4 0L1-8L-14-28Z'], ['t', 'M-15-44L11-44C17-34 16-26 12-20L5-25L0-17L-5-25L-12-19L-18-24Z'], ['g', 'M-16-46L12-46L12-41L-16-41Z'], ['K', 'M-15-62C-8-70 8-70 13-62L11-43L-14-43Z'], ['k', 'M-16-62L-22-56L-15-54L-20-48L-13-47ZM-2-58L3-53L-1-50L4-46L-3-45Z'], ['t', 'M-14-66L12-58L14-52L-15-60Z'],
+    ['K', 'M-9-70C-12-84-2-92 10-90L30-84L36-78L31-74L18-72C12-62-4-60-9-70Z'], ['k', 'M-6-84L-10-102L4-91ZM3-90L4-106L14-90Z'], ['o', 'M31-84L37-80L33-76Z'], ['r', 'M16-74L32-75L28-69L18-69Z'], ['w', 'M18-74L20-69.500L22-74.300ZM26-75L27.500-71L30-75.200Z'], ['e', 'M10-84L18-82L11-79Z'], ['o', ci(14, -81.700, 1.2)], ['h', 'M-9-72C-18-76-18-88-8-90C-12-82-8-78-5-70Z']]},
+  banyu: {h:84, arm:{x:8, y:-46, mode:'reach', parts:[['a', 'M-6-6L6-7L16 4L30-2L34 4L18 14L3 10Z'], ['a', 'M30-2L42-8L38 0L45 1L38 5L42 12L32 6Z'], ['n', 'M4 8L3 18L7 10L9 20L12 11Z']]}, parts:[['A', 'M-34 1C-30-7 28-7 34 1C22 6-22 6-34 1Z'], ['w', 'M-26 0C-18-3-10-3-4 0M6 1C12-2 20-2 26 1', 1.2], ['A', 'M-8-22L-16-3L-7 0L-22 0L-20-24Z'], ['a', 'M-6-22L6-5L17-2L17 0L2 0L-2-6L-16-20Z'], ['a', 'M-22-40C-16-56 8-58 14-46C20-34 16-24 10-18L-16-18C-24-24-26-32-22-40Z'], ['A', 'M2-48C12-44 14-30 8-20L0-20C6-28 6-40 2-48Z'], ['t', 'M-19-26L13-26C16-18 14-12 10-8L4-14L-2-7L-8-14L-15-8C-19-14-20-20-19-26Z'], ['g', dots(1.6, [-12, -22], [-4, -22], [4, -22], [11, -22])],
+    ['a', 'M-8-58C-10-74 14-78 19-64L29-57L20-53C18-46 6-44-2-48C-7-51-8-54-8-58Z'], ['e', ci(12, -63, 4.600)], ['o', ci(13.500, -63, 2)], ['w', 'M8-52L10-42L13-51ZM16-52L19-43L21-54Z'], ['o', 'M6-53C12-50 18-51 24-56', 1.5], ['n', 'M18-68C12-84-14-82-16-62C-18-48-28-44-26-30C-22-36-20-36-18-26C-16-36-12-40-12-30C-8-40-10-50-6-56C-6-64 4-70 18-68Z'], ['n', 'M-2-76L-8-86L2-80L4-90L9-79Z'], ['A', 'M-24-38L-30-44L-28-34L-34-32L-26-28Z']]},
+  ular: {h:104, arm:{x:6, y:-74, mode:'cast', parts:[...sub(ARM, {s:'s'}), ['o', 'M18 5L26 1M19 6L28 5M18 8L26 10', 1.4]]}, parts:[['n', 'M-34-2C-48-6-46-22-32-22C-12-22 14-26 22-16C28-6 16 1 4 1C-8 1-24 1-34-2Z'], ['g', 'M-32-3C-20-7 4-5 14-6C8 0-20 0-32-3Z'], ['n', 'M-30-18C-34-34-14-36 2-36C20-36 26-26 18-18C6-14-18-12-30-18Z'], ['g', 'M-26-19C-12-24 6-22 16-22C8-16-16-15-26-19Z'], ['n', 'M-38-16C-54-14-60-26-56-36C-52-28-46-28-38-28Z'], ['g', 'M-57-32L-50-30M-54-26L-46-25M-50-21L-43-20', 1.3], ['n', 'M-12-30C-16-44-10-54-8-62L9-62C13-52 14-42 8-30Z'], ['g', 'M2-60C8-52 8-42 4-32L9-32C13-42 13-52 8-61Z'], ['o', 'M-9-54C-5-52-3-52 1-54M-10-46C-6-44-3-44 2-46M-10-38C-6-36-3-36 2-38M-22-30C-18-27-14-27-10-30M6-31C10-28 13-28 17-31M-30-14C-26-11-22-11-18-13M-12-13C-8-10-4-10 0-13', 1],
+    ['s', 'M-9-76C-4-81 5-81 9-76L8-62L-8-62Z'], ['t', 'M-10-70L10-70L9-58L-9-58Z'], ['g', 'M-10-71L10-71M-9-58L9-58', 1.8], ['t', 'M-9-64C-22-60-24-46-34-42C-24-40-12-48-6-58Z'], ['at', 0, -23, FACE], ['h', 'M12-95C8-108-12-106-13-90C-14-76-22-70-20-56C-12-62-8-72-6-82C-2-90 4-95 12-95Z'], ['g', 'M-7-97C0-106 10-105 15-96L13-93C8-98 0-98-5-92Z'], ['g', 'M1-102C0-112 6-114 6-120C12-114 12-106 9-101Z'], ['e', ci(6, -107, 1.6)], ['r', 'M17-82L24-80L21-79L24-77L17-80Z']]},
+  ahool: {h:64, float:54, back:{x:3, y:-34, parts:[['k', 'M-4 2C-12-14-20-34-42-48C-24-50-6-46 8-32L14-38L14-22C20-14 16-4 8 2Z']]}, arm:{x:-4, y:-32, mode:'wing', parts:[['K', 'M-6 4C-14-12-28-36-58-46C-50-40-50-34-54-28C-46-30-40-26-40-18C-32-20-24-14-22-4C-14-6-8 0-4 8Z'], ['k', 'M-58-46C-34-50-8-40 4-12M-40-18C-34-30-32-36-34-44M-22-4C-20-20-18-28-20-38', 1.8], ['w', 'M-58-46L-66-52L-57-50Z']]}, parts:[['k', 'M-12-34C-8-46 10-46 16-36C18-24 12-12 2-8C-8-10-14-22-12-34Z'], ['h', 'M-10-24L-16-20L-9-18L-13-12L-5-12ZM6-38L10-32L4-30L10-25L4-22Z'], ['t', 'M-10-38L14-42L16-35L-11-31Z'], ['g', ci(3, -34, 3)], ['o', 'M0-9L-3 0M0-9L2 0M6-10L8-1M6-10L12-2', 1.7], ['K', 'M2-46C0-60 22-64 28-52L36-46L28-42C26-36 12-34 6-38Z'], ['k', 'M4-54L-4-68L12-60ZM16-60L18-74L26-58Z'], ['e', ci(20, -51, 3.600)], ['r', ci(21, -51, 1.6)], ['r', 'M18-44C24-41 30-42 33-46L30-37C25-35 20-37 18-44Z'], ['w', 'M20-43.500L21.500-38L24-42ZM27-42.500L28.500-38.500L31-44Z']]},
+  celuluk: {h:98, arm:{x:10, y:-56, mode:'reach', parts:[['s', 'M-6-6L7-7L17 6L32-2L36 5L18 17L3 12Z'], ['o', 'M34-2L46-10M36 0L49-4M36 3L48 4', 2], ['g', 'M9 4L14 1L18 13L13 16Z']]}, back:{x:-4, y:-56, parts:[['S', 'M-5-4L5-5L14-14L30-20L33-13L18-4L4 6Z'], ['o', 'M31-20L41-29M33-17L44-21', 1.8]]}, parts:[['S', 'M-8-24L-18-4L-11 0L-28 0L-26-6L-22-26Z'], ['s', 'M-4-24L8-5L20-3L20 0L3 0L-1-6L-14-22Z'], ['s', 'M-24-50C-18-66 10-68 18-54C26-40 18-26 10-20L-18-20C-28-28-30-40-24-50Z'], ['S', 'M-16-40C-6-30 8-30 18-38C16-28 10-24 4-24L-12-24Z'], ['t', 'M-22-30L16-30C20-20 18-14 13-8L5-16L-2-7L-9-16L-18-8C-22-16-24-22-22-30Z'], ['w', 'M-22-34L-14-34L-14-28L-22-28ZM-6-34L2-34L2-28L-6-28ZM10-34L18-34L18-28L10-28Z'], ['o', 'M-14-34L-6-34L-6-28L-14-28ZM2-34L10-34L10-28L2-28Z'],
+    ['H', 'M-14-72C-28-72-30-60-24-52C-20-58-14-60-12-64ZM-10-84C-20-88-26-80-22-74Z'], ['s', 'M-14-72C-16-100 18-104 24-84L34-76L27-72C28-60 14-54 4-56C-8-58-14-64-14-72Z'], ['s', 'M-12-76C-22-82-22-66-12-68Z'], ['g', ci(-15, -67, 3)], ['w', ci(9, -84, 6.500) + ci(20, -83, 5)], ['o', ci(11, -84, 2.600) + ci(21.500, -83, 2.200)], ['r', 'M-6-70C4-64 20-64 30-74C30-58 18-54 8-56C0-58-5-62-6-70Z'], ['w', 'M-4-69L-2-62L3-66L4-59L10-65L12-58L17-65L20-60L23-68L25-64L28-72C18-65 6-64-4-69Z'], ['o', 'M1-93L14-92M17-91L26-89', 2.2], ['g', dots(1.8, [-6, -90], [0, -95], [7, -97])]]},
+  lampor: {h:70, float:50, hit:'lunge', arm:null, parts:[['L', 'M-62-14L62-18', 4.5], ['l', 'M-48-18L48-21L46-10L-46-7Z'], ['t', 'M-46-19C-48-46-30-56 0-57C30-58 48-48 46-22Z'], ['T', 'M-46-26L46-29L46-21L-46-18Z'], ['g', 'M-46-27L46-30', 1.8], ['g', 'M-30-50L-32-19M-10-56L-10-19M10-57L10-20M30-52L32-21', 1.4], ['w', 'M-6-48C-8-40-4-36 0-36C4-36 8-40 6-48C4-54-4-54-6-48Z'], ['o', dots(1.800, [-2.600, -46], [2.600, -46])], ['g', 'M-44-18L-46-10M-36-18L-37-9M-28-18L-29-9M-20-18L-20-8M-12-18L-12-8M-4-19L-4-8M4-19L4-9M12-19L12-9M20-20L20-9M28-20L29-10M36-20L37-10M44-21L46-11', 1.4],
+    ['w', 'M-36-7C-42 2-36 10-40 16C-32 12-32 2-30-7ZM-8-7C-14 4-8 12-12 20C-2 14-4 2-2-7ZM22-9C18 2 22 8 18 16C28 10 28 0 28-9Z'], ['f', 'M62-20C54-28 58-36 64-44C66-36 74-32 70-24C69-20 65-18 62-20Z'], ['F', 'M63-22C59-27 63-31 65-35C67-30 70-27 67-23Z'], ['f', 'M-62-16C-70-24-66-32-60-40C-58-32-50-28-54-20C-55-16-59-14-62-16Z'], ['F', 'M-61-18C-65-23-61-27-59-31C-57-26-54-23-57-19Z']]},
+  gerasi: {h:134, back:{x:-16, y:-84, parts:[['k', 'M-8-8L8-9L12 14L4 36L-8 32L-6 10Z'], ['o', 'M0 34L-2 42M-5 32L-9 40', 1.8]]}, arm:{x:14, y:-88, mode:'thrust', parts:[['l', 'M-46 12L66 2', 4], ['m', 'M62-3L90 0L64 8Z'], ['t', 'M54-2L63-3L64 16C58 14 54 8 54-2Z'], ['K', 'M-10-9L10-11L22 4L34 0L38 10L22 20L4 18Z'], ['h', 'M-6 10L-6 20L2 14L4 26L12 18L16 28L22 20Z'], ['g', 'M17 1L24-1L28 17L21 19Z']]}, parts:[['l', 'M-34-96C-48-92-50-62-40-50L-20-54L-20-96Z'], ['g', 'M-46-84L-22-88M-48-72L-22-76M-45-60L-22-64', 1.8], ['k', 'M-10-42L-24-9L-13-3L-13 0L-40 0L-38-9L-30-44Z'], ['K', 'M-12-42L9-9L27-4L27 0L0 0L-4-9L-26-40Z'], ['h', 'M-30-18L-38-14L-31-25L-39-26L-30-34ZM2-12L-7-12L-2-21L-11-23L-4-30Z'], ['t', 'M-30-54L20-54L18-42L4-42L3-14L-8-20L-12-42L-30-42Z'], ['g', 'M-30-55L20-55L20-49L-30-49M3-38L-11-38M3-30L-9-30', 2], ['K', 'M-30-90C-16-104 14-102 24-88C34-74 28-62 20-54L-30-54C-40-66-40-80-30-90Z'], ['h', 'M-34-80L-43-75L-34-71L-41-62L-30-62L-32-54L-22-58ZM4-84L10-76L2-74L8-66L-1-64Z'], ['w', 'M-18-92L-14-82L-10-93ZM-6-93L-2-82L2-94ZM6-93L10-83L14-92Z'], ['o', 'M-22-94C-8-88 6-88 20-94', 1.8],
+    ['h', 'M-14-100C-38-96-42-124-24-134C-28-144-14-148-6-142C0-150 14-148 16-140C28-138 30-124 24-112Z'], ['K', 'M-14-112C-12-132 18-132 24-118L40-108L30-102C32-92 24-84 12-84C-4-84-14-94-14-112Z'], ['w', ci(16, -114, 8)], ['r', ci(18, -114, 3.800)], ['o', ci(18.600, -114, 1.6)], ['o', 'M4-124L28-123', 3], ['o', 'M4-97C14-91 26-93 34-102L31-90C22-84 8-85 4-97Z'], ['w', 'M6-96L10-87L14-94L18-85L22-93L26-88L30-97C22-92 14-92 6-96Z'], ['t', 'M-12-122C-4-136 14-136 24-124C12-130 0-130-12-122Z'], ['g', 'M-2-132L-10-152L4-134ZM6-134L6-158L12-134ZM14-132L22-150L20-130Z'], ['g', ci(-11, -100, 4)]]},
+  arwah: {h:46, float:10, hit:'lunge', arm:null, parts:[['w', 'M-9-22C-10-40 12-42 13-24L19-19L12-17C12-8 4-6-2-2C-10 4-20 0-24 6C-24-6-12-8-9-22Z'], ['t', 'M-9-16C-4-12 6-12 12-15L10-10C4-7-6-8-10-11Z'], ['o', ci(6, -25, 2.4)], ['o', 'M3-17L10-18', 1.3]]}
+};
+const P2D = new Map(), pth = d => { let p = P2D.get(d); if (!p) P2D.set(d, p = new Path2D(d)); return p; };
+function ink(pal, side, key) { const T = pal.team[side]; return key === 't' ? T[0] : key === 'T' ? T[1] : key === 'q' ? T[2] : pal[key]; }
+function drawParts(c, parts, pal, side) {
+  for (const p of parts) {
+    if (p[0] === 'at') { c.save(); c.translate(p[1], p[2]); if (p[4]) c.scale(p[4], p[4]); drawParts(c, p[3], pal, side); c.restore(); continue; }
+    const q = pth(p[1]);
+    if (p[2]) { if (p[2] > 1.8) { c.lineWidth = p[2] + 1.5; c.strokeStyle = pal.o; c.stroke(q); } c.lineWidth = p[2]; c.strokeStyle = ink(pal, side, p[0]); c.stroke(q); }
+    else { c.fillStyle = ink(pal, side, p[0]); c.fill(q); c.lineWidth = .8; c.strokeStyle = pal.o; c.stroke(q); }
+  }
+}
+// Bake each figure once per side, so a hundred puppets stay cheap to draw
+const BOX = {glundung:[-30, -34, 60, 38], ebu:[-24, -62, 52, 66], memedi:[-56, -110, 112, 116], bunian:[-38, -96, 66, 102], samak:[-30, -84, 60, 98], aul:[-40, -110, 82, 114], banyu:[-38, -94, 76, 102], ular:[-62, -124, 94, 130], ahool:[-24, -78, 66, 82], celuluk:[-36, -104, 78, 108], lampor:[-76, -62, 156, 86], gerasi:[-54, -162, 102, 166],
+  tuyul:[-28, -50, 58, 56], jenglot:[-32, -46, 64, 52], api:[-32, -60, 66, 66], sundel:[-56, -92, 84, 98], babi:[-50, -64, 112, 70], parakang:[-54, -78, 116, 84], wewe:[-44, -112, 80, 118], cindaku:[-46, -104, 88, 110], kuyang:[-66, -76, 108, 88],
+  leak:[-46, -106, 86, 112], suanggi:[-44, -118, 74, 124], gender:[-50, -142, 94, 148], begu:[-32, -128, 66, 134], ijo:[-58, -164, 110, 170], andong:[-80, -126, 176, 132], arwah:[-30, -48, 56, 60], jelang:[-50, -98, 100, 104]};
+function bake(parts, pal, side, box, res, flash) {
+  const cv = document.createElement('canvas'); cv.width = Math.ceil(box[2] * res); cv.height = Math.ceil(box[3] * res);
+  const c = cv.getContext('2d'); c.scale(res, res); c.translate(-box[0], -box[1]); c.lineJoin = c.lineCap = 'round';
+  drawParts(c, parts, pal, side);
+  if (flash) { c.globalCompositeOperation = 'source-atop'; c.fillStyle = flash; c.fillRect(box[0], box[1], box[2], box[3]); }
+  return {cv, box};
+}
+// Figures are baked on first use: twenty spirits times two sides is too much to do up front
+function bakeAll(dark, res) {
+  const pal = PAL[dark ? 'dark' : 'light'], lim = [-72, -62, 170, 134];
+  return [0, 1].map(side => new Proxy({}, {get(o, k) {
+    if (o[k]) return o[k]; const A = ART[k]; if (!A) return undefined; const bx = BOX[k] || [-40, -100, 80, 106], R = k === 'begu' || k === 'ijo' || k === 'gender' ? res * 1.4 : res;
+    return o[k] = {body:bake(A.parts, pal, side, bx, R), hit:bake(A.parts, pal, side, bx, R, dark ? 'rgba(255,200,110,.38)' : 'rgba(255,255,255,.45)'), arm:A.arm && bake(A.arm.parts, pal, side, lim, R), back:A.back && bake(A.back.parts, pal, side, lim, R)};
+  }}));
+}
+const put = (c, b) => c.drawImage(b.cv, b.box[0], b.box[1], b.box[2], b.box[3]);
+function drawPuppet(c, set, k, o) {                  // o: a attack 1..0, t time, ph phase, mv moving, hit
+  const A = ART[k], S = set[k], a = o.a || 0, sw = a > 0 ? Math.sin(Math.min(1, (1 - a) * 1.5) * Math.PI) : 0, big = k === 'gender' || k === 'ijo' || k === 'begu' || k === 'wewe' || k === 'gerasi';
+  const walk = o.mv ? Math.sin(o.t * (A.gallop ? 13 : big ? 5 : 9) + o.ph) : 0;
+  if (o.lite) {                                       // crowded stage on a slow device: no rotations, one pose
+    c.save(); if (A.float) c.translate(0, -A.float); if (A.hop && o.mv) c.translate(0, -Math.abs(walk) * 15 * A.hop); else if (o.mv) c.translate(0, -Math.abs(walk) * 2.4);
+    if (S.back) { c.save(); c.translate(A.back.x, A.back.y); put(c, S.back); c.restore(); }
+    put(c, o.hit ? S.hit : S.body); if (S.arm) { c.translate(A.arm.x + (A.arm.mode === 'thrust' ? sw * 12 : 0), A.arm.y); put(c, S.arm); } c.restore(); return;
+  }
+  c.save();
+  if (A.float) c.translate(0, -A.float - Math.sin(o.t * 3.4 + o.ph) * 3);
+  if (A.hop) c.translate(0, -Math.abs(walk) * 15 * A.hop); else c.translate(0, -Math.abs(walk) * 2.4);
+  c.rotate((A.lean || 0) + walk * (A.hop ? .03 : .055) + (A.arm && A.arm.mode === 'smash' ? sw * .14 : 0));
+  if (A.roll) { c.translate(0, -A.roll); c.rotate(o.mv ? (o.t * 5.3 + o.ph) % 6.283 : -.1); c.translate(0, A.roll); }
+  if (A.hit === 'lunge') { c.translate(sw * 13, 0); c.rotate(sw * .22); } else if (A.hit === 'sway') c.rotate(Math.sin(o.t * 5 + o.ph) * .05 + Math.sin(sw * 9) * .12);
+  const limb = (L, B, dir) => {
+    c.save(); c.translate(L.x, L.y); const m = A.arm.mode;
+    if (m === 'reach') { c.rotate(-.12 - sw * .12); c.translate(sw * 14, 0); if (dir < 0) c.rotate(.2 - sw * .5); }
+    else if (m === 'thrust') { c.rotate(-.08 - (a > .6 ? (1 - a) * .5 : 0)); c.translate(a > .6 ? -(1 - a) * 34 : sw * 10, 0); }
+    else if (m === 'wing') { const f = Math.sin(o.t * 9 + o.ph); c.rotate((f * .45 + .1) * (dir < 0 ? .8 : 1)); c.scale(1, .82 + f * .28); }
+    else if (m === 'swing') c.rotate(-.5 + sw * 1.25 * dir + (dir < 0 ? .7 : 0));
+    else if (m === 'cast') c.rotate(-sw * .5 * dir + Math.sin(o.t * 2.6 + o.ph) * .04);
+    else if (m === 'smash') c.rotate(dir < 0 ? sw * .2 : (L.rest - sw * .5 || -.55) + (a > .62 ? -(1 - a) * 2.2 : a > 0 ? .95 * Math.min(1, (.62 - a) * 5) * (a > .2 ? 1 : a * 5) : 0));
+    put(c, B); c.restore();
+  };
+  if (S.back) limb(A.back, S.back, -1);
+  put(c, o.hit ? S.hit : S.body);
+  if (S.arm) limb(A.arm, S.arm, 1);
+  c.restore();
+}
+// ---------- end of puppet art ----------
+
+// ---------- Haunted places painted on the cloth ----------
+// L = cloth by day side (centre, mid, edge, far shape, near shape); D = lit screen at night (centre .. edge)
+const SC = {
+  kebon:  {L:['#ffffff', '#f6f7e6', '#d5dfb6', '#dbe4bd', '#c0d096'], D:['#ffe9a8', '#f0b450', '#bd6a1e', '#431a08']},
+  omah:   {L:['#fffdf6', '#f4ecdd', '#d9c8ae', '#e3d5bd', '#cdb896'], D:['#ffe0a6', '#e89a48', '#a34d1e', '#36110a']},
+  ringin: {L:['#fbfff9', '#e8f0e4', '#bccfbc', '#cfdecd', '#adc3ab'], D:['#f0f3b4', '#b3bf64', '#5f7a34', '#15230f']},
+  kubur:  {L:['#fcfbff', '#e9e7f4', '#bdb9d8', '#d3d0e6', '#b4afd1'], D:['#e2f2d6', '#93bda4', '#3f7468', '#0b1f1e']},
+  rawa:   {L:['#f9ffff', '#e0efee', '#a9cccb', '#c4dfde', '#9cc2c1'], D:['#f4eab0', '#bfb35e', '#6d6a2e', '#1b1a0c']},
+  rimba:  {L:['#fdfff6', '#e7eedb', '#b4c49d', '#cad7b6', '#a6b88d'], D:['#ffdfa0', '#d5923f', '#78481c', '#1b0f06']},
+  setra:  {L:['#fffaf4', '#f8e6dc', '#e2baa8', '#ecccbc', '#d9ab98'], D:['#ffd792', '#ee7f3d', '#a3301d', '#2b0809']},
+  pesisir:{L:['#fbfdff', '#e1ebf7', '#aac2df', '#c4d6eb', '#9db6d6'], D:['#dfe9f4', '#86a6cc', '#385a8e', '#0b162e']},
+  kawah:  {L:['#fff8f2', '#f8dccf', '#dfa08f', '#ebbcad', '#d39483'], D:['#ffd98a', '#f27632', '#98230f', '#220606']}
+};
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, t) => { const A = rgb(a), B = rgb(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+const SHAPE = {
+  joglo:'M-96 2L-96-34L-106-34L-62-62L-46-62L-27-94L27-94L46-62L62-62L106-34L96-34L96 2Z', nisan:'M-14 4L-14-4L-9-4L-9-27C-9-35-3-37 0-46C3-37 9-35 9-27L9-4L14-4L14 4Z',
+  bentar:'M-74 4L-74-20L-64-20L-64-44L-55-44L-55-66L-47-66L-47-88L-38-88L-38-108L-30-108L-30-126L-21-126L-21-144L-10-160L-8-160L-8 4Z', panggung:'M-58-36L-58-70L-74-70L-6-108L0-116L6-108L74-70L58-70L58-36Z',
+  perahu:'M-50-4C-34 14 32 14 56-10L44-4Z', layar:'M0-6L0-70C22-56 30-30 32-12Z', tedung:'M-28 0C-22-19 22-19 28 0L21-4L14 1L7-4L0 1L-7-4L-14 1L-21-4Z', sumur:'M-20 3L-20-18L20-18L20 3ZM-17-18L-17-44L-13-44L-13-18ZM13-18L13-44L17-44L17-18ZM-25-44L0-58L25-44Z'
+};
+function paintDeco(c, name, gy, A, B, K, lit, r, seg = 0) {    // A far, B near, K carved-out details, lit windows
+  const at = (d, x, y, s, col, flip) => { c.save(); c.translate(x, y); c.scale(flip ? -s : s, s); c.fillStyle = col; c.fill(pth(d)); c.restore(); };
+  const line = (w, col, ...p) => { c.lineWidth = w; c.strokeStyle = col; c.beginPath(); c.moveTo(p[0], p[1]); for (let i = 2; i < p.length; i += 2) c.lineTo(p[i], p[i + 1]); c.stroke(); };
+  const dot = (x, y, q, col) => { c.fillStyle = col; c.beginPath(); c.arc(x, y, q, 0, 7); c.fill(); };
+  const hill = (base, amp, col) => { c.fillStyle = col; c.beginPath(); c.moveTo(0, gy + 20); c.lineTo(0, base); const ws = []; for (let t = 0; t < SEG;) { const w = 150 + r() * 170; ws.push(w); t += w; } const k = SEG / ws.reduce((a, b) => a + b, 0); for (let x = 0, i = 0; i < ws.length; i++) { const w = ws[i] * k, h = amp * (.5 + r() * .7); c.bezierCurveTo(x + w * .3, base - h * .3, x + w * .42, base - h, x + w * .5, base - h); c.bezierCurveTo(x + w * .58, base - h, x + w * .7, base - h * .3, x + w, base); x += w; } c.lineTo(SEG, gy + 20); c.fill(); };
+  const bare = (x, y, len, a, w, n, col) => { const X = x + Math.cos(a) * len, Y = y + Math.sin(a) * len; c.lineWidth = w; c.strokeStyle = col; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo((x + X) / 2 + (r() - .5) * len * .3, (y + Y) / 2, X, Y); c.stroke(); if (n) for (const d of [-.5 - r() * .3, .42 + r() * .35]) bare(X, Y, len * (.62 + r() * .16), a + d, w * .62, n - 1, col); };
+  const palm = (x, h, col, lean = 7) => { const b = gy + 5; c.lineWidth = 4.5; c.strokeStyle = col; c.beginPath(); c.moveTo(x, b); c.quadraticCurveTo(x + lean, b - h * .5, x + lean * 2, b - h); c.stroke(); c.lineWidth = 3.2; for (let i = 0; i < 8; i++) { const t = -Math.PI * (.01 + i * .14), X = x + lean * 2, Y = b - h; c.beginPath(); c.moveTo(X, Y); c.quadraticCurveTo(X + Math.cos(t) * 24, Y + Math.sin(t) * 26 - 7, X + Math.cos(t) * 40, Y + Math.sin(t) * 16 + 14); c.stroke(); } };
+  const banana = (x, h, col) => { const b = gy + 6, y = b - h; c.fillStyle = col; c.beginPath(); c.moveTo(x - 8, b); c.lineTo(x - 4, y); c.lineTo(x + 4, y); c.lineTo(x + 8, b); c.fill(); for (let i = 0; i < 7; i++) { const a = -Math.PI * (.04 + i * .155) + (r() - .5) * .1, q = 46 + r() * 24, X = x + Math.cos(a) * q, Y = y + Math.sin(a) * q * .9 + 18, mx = x + Math.cos(a) * q * .55, my = y + Math.sin(a) * q * .9 - 12; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(mx - 9, my - 9, X, Y); c.quadraticCurveTo(mx + 9, my + 13, x, y); c.fill(); } };
+  c.lineCap = c.lineJoin = 'round';
+  if (name !== 'rimba' && name !== 'pesisir' && (name !== 'kawah' || seg % 2 === 0)) hill(gy - 18, 120, A);
+  if (name === 'kebon') { for (let i = 0; i < 8; i++) banana(30 + i * 165 + r() * 50, 74 + r() * 40, A); at(SHAPE.joglo, 700, gy + 4, .72, B); at('M-12 2L-12-24L12-24L12 2Z', 700, gy + 4, .72, K); for (let i = 0; i < 7; i++) banana(80 + i * 175 + r() * 60, 50 + r() * 44, B); }
+  if (name === 'omah') { at(SHAPE.joglo, 380, gy + 4, 1.25, B); for (const x of [-62, -22, 22, 62]) line(2.4, K, 380 + x * 1.25, gy, 380 + x * 1.25, gy - 40); at('M-13 2L-13-27L13-27L13 2Z', 380, gy + 4, 1.25, K); for (const x of [-42, 42]) at('M-9-10L-9-27L9-27L9-10Z', 380 + x * 1.25, gy + 4, 1.25, lit); at(SHAPE.sumur, 590, gy + 5, 1, B); bare(790, gy + 5, 46, -1.6, 9, 4, B); for (let x = 860; x < 1200; x += 17) line(3, B, x, gy + 5, x + (r() - .5) * 4, gy - 24 - r() * 8); line(2.2, B, 856, gy - 14, 1200, gy - 16); at(SHAPE.joglo, 1010, gy - 2, .7, A); }
+  if (name === 'ringin') for (const [x, s, col] of [[330, 1.15, A], [840, 1.3, B]]) { const b = gy + 8; c.fillStyle = col; c.beginPath(); c.moveTo(x - 44 * s, b); c.quadraticCurveTo(x - 18 * s, b - 30 * s, x - 20 * s, b - 100 * s); c.lineTo(x + 20 * s, b - 100 * s); c.quadraticCurveTo(x + 18 * s, b - 30 * s, x + 46 * s, b); c.fill(); for (let i = 0; i < 46; i++) { const a = r() * 6.28, q = Math.sqrt(r()); dot(x + Math.cos(a) * q * 108 * s, b - (140 + Math.sin(a) * q * 40) * s, (13 + r() * 13) * s, col); } for (let i = 0; i < 24; i++) { const X = x + (r() - .5) * 190 * s; line(1.3, col, X, b - 112 * s, X + (r() - .5) * 8, b - (20 + r() * 60) * s); } at('M-14 2L-10-16L-16-20L16-20L10-16L14 2Z', x + 70 * s, b, 1, B); line(2.2, B, x + 70 * s, b - 18, x + 70 * s, b - 54); at(SHAPE.tedung, x + 70 * s, b - 52, .8, B); }
+  if (name === 'kubur') { bare(250, gy + 6, 44, -1.5, 11, 5, A); bare(930, gy + 8, 52, -1.65, 13, 5, B); for (let i = 0; i < 26; i++) { const x = 20 + i * 46 + r() * 20, near = i % 2; c.save(); c.translate(x, gy + (near ? 8 : 0)); c.rotate((r() - .5) * .24); const q = (near ? 1.05 : .8) + r() * .35; c.scale(q, q); c.fillStyle = near ? B : A; c.fill(pth(SHAPE.nisan)); c.restore(); } at(SHAPE.tedung, 606, gy - 58, 1, B); line(2.6, B, 606, gy + 6, 606, gy - 60); }
+  if (name === 'rawa') { for (const [x, s, col] of [[260, .95, A], [900, 1.2, B], [1080, .8, A]]) { at(SHAPE.panggung, x, gy + 4, s, col); for (const q of [-48, -18, 18, 48]) line(3.6 * s, col, x + q * s, gy + 8, x + q * s, gy - 34 * s); at('M-8-38L-8-60L8-60L8-38Z', x, gy + 4, s, lit); } bare(560, gy + 6, 42, -1.45, 9, 4, B); bare(70, gy + 6, 34, -1.7, 7, 4, B); for (let i = 0; i < 70; i++) { const x = r() * SEG; line(1.6, B, x, gy + 5, x + (r() - .5) * 12, gy - 12 - r() * 24); } }
+  if (name === 'rimba') { for (let i = 0; i < 17; i++) { const x = i * 74 + r() * 34, w = 8 + r() * 12; c.fillStyle = A; c.beginPath(); c.moveTo(x - w, gy + 8); c.quadraticCurveTo(x - w * .5, gy - 60, x - w * .55, 0); c.lineTo(x + w * .55, 0); c.quadraticCurveTo(x + w * .5, gy - 60, x + w, gy + 8); c.fill(); } for (let i = 0; i < 6; i++) { const x = 60 + i * 215 + r() * 60, w = 20 + r() * 12; c.fillStyle = B; c.beginPath(); c.moveTo(x - w * 1.8, gy + 10); c.quadraticCurveTo(x - w * .6, gy - 40, x - w * .7, 0); c.lineTo(x + w * .7, 0); c.quadraticCurveTo(x + w * .6, gy - 40, x + w * 1.8, gy + 10); c.fill(); c.lineWidth = 2.2; c.strokeStyle = B; c.beginPath(); c.moveTo(x + w, 0); c.quadraticCurveTo(x + 80, 90 + r() * 70, x + 190, 0); c.stroke(); } for (const [x, y] of [[190, 84], [480, 120], [705, 70], [1010, 104]]) for (const d of [-5, 5]) { dot(x + d, gy - y, 3, lit); dot(x + d, gy - y, 1.2, K); } }
+  if (name === 'setra') { for (const [x, s, col] of [[600, 1.15, B], [180, .6, A]]) { at(SHAPE.bentar, x - 16 * s, gy + 6, s, col); at(SHAPE.bentar, x + 16 * s, gy + 6, s, col, 1); } for (const [x, f] of [[330, 1], [420, 1], [800, -1], [900, -1], [1010, -1]]) { const b = gy + 6; c.lineWidth = 3.4; c.strokeStyle = B; c.beginPath(); c.moveTo(x, b); c.bezierCurveTo(x, b - 90, x + 4 * f, b - 152, x + 48 * f, b - 128); c.stroke(); line(1.4, B, x + 48 * f, b - 128, x + 48 * f, b - 98); at('M0 0L7 9L0 20L-7 9Z', x + 48 * f, b - 100, 1, B); for (let i = 1; i < 6; i++) line(1.6, B, x + f * i, b - i * 22, x + f * (i + 12), b - i * 22 + 14); } for (const x of [505, 695]) { line(2.6, B, x, gy + 6, x, gy - 66); at(SHAPE.tedung, x, gy - 64, .95, B); } }
+  if (name === 'pesisir') { for (let k = 0; k < 5; k++) { c.lineWidth = 2.2; c.strokeStyle = k > 2 ? B : A; c.beginPath(); const y = gy - 62 + k * 13; for (let x = -20 + k * 9; x < SEG; x += 46) { c.moveTo(x, y); c.quadraticCurveTo(x + 23, y - 13, x + 46, y); } c.stroke(); } at(SHAPE.perahu, 720, gy - 56, 1, B); at(SHAPE.layar, 716, gy - 56, 1, A); at('M-70 4C-60-30-40-34-30-58C-10-72 8-54 16-36C34-34 52-16 60 4Z', 1080, gy + 4, 1.3, A); palm(140, 118, B, 14); palm(205, 88, A, 9); palm(985, 104, B, -12); }
+  if (name === 'kawah' && seg % 2 === 0) { bare(320, gy + 6, 40, -1.5, 9, 4, B); bare(880, gy + 6, 46, -1.7, 10, 4, B); hill(gy + 2, 34, B); }
+  if (name === 'kawah' && seg % 2 === 1) { c.fillStyle = A; c.beginPath(); c.moveTo(60, gy + 10); c.bezierCurveTo(330, gy - 20, 440, gy - 140, 510, gy - 186); c.quadraticCurveTo(600, gy - 160, 690, gy - 186); c.bezierCurveTo(770, gy - 130, 880, gy - 20, 1150, gy + 10); c.fill(); const g = c.createRadialGradient(600, gy - 190, 4, 600, gy - 190, 120); g.addColorStop(0, 'rgba(255,120,30,.75)'); g.addColorStop(1, 'rgba(255,120,30,0)'); c.fillStyle = g; c.fillRect(470, gy - 320, 260, 160); for (let i = 0; i < 16; i++) dot(600 + Math.sin(i * .9) * (9 + i) + i * 4, gy - 178 - i * 9, 15 + i * 1.6, A); for (let i = 0; i < 11; i++) { const w = 46 - i * 3.4; line(3.4, K, 600 - w, gy - 4 - i * 14, 600 + w, gy - 4 - i * 14); dot(600 - w - 6, gy - 8 - i * 14, 2.4, lit); dot(600 + w + 6, gy - 8 - i * 14, 2.4, lit); } bare(170, gy + 6, 44, -1.4, 10, 4, B); bare(1030, gy + 6, 48, -1.75, 11, 4, B); hill(gy + 2, 34, B); }
+}
+// ---------- end of places ----------
+
+// ---------- Presentation: stage, HUD, input, sound ----------
+const $ = s => document.querySelector(s), root = document.documentElement;
+const calm = matchMedia('(prefers-reduced-motion:reduce)'), darkMq = matchMedia('(prefers-color-scheme:dark)');
+const TEAM = ['Kubu Merah', 'Kubu Biru'], MODES = {lakon:'Lakon', satu:'1 lawan 1', tim:'2 lawan 2', suntuk:'Semalam suntuk', dua:'Dua pemain'};
+const YS = .62;                                       // depth squash on screen
+const store = {
+  get() { try { return JSON.parse(localStorage.getItem('laga-kelir') || '{}') || {}; } catch { return {}; } },
+  set(o) { try { localStorage.setItem('laga-kelir', JSON.stringify({...store.get(), ...o})); } catch {} }
+};
+const saved = store.get(), okDeck = (d, own) => Array.isArray(d) && (d = [...new Set(d)].filter(k => own.includes(k))).length >= 4 ? byCost(d.slice(0, 12)) : null;
+let mode = MODES[saved.mode] ? saved.mode : 'lakon', level = LEVELS[saved.level] ? saved.level : 'mudah';
+const done = saved.done && typeof saved.done === 'object' ? saved.done : {};   // story progress: stage -> flowers (1..3)
+const owned = () => [...FREE, ...LAKON.flatMap((q, i) => done[i] ? q.unlock : [])], open = i => i === 0 || done[i - 1] > 0;
+const basic = own => byCost([...own.filter(k => DECK.includes(k)), ...own.filter(k => !DECK.includes(k))].slice(0, 12));
+let lakon = Math.max(0, LAKON.findIndex((q, i) => !done[i])); if (done[11]) lakon = 11;
+let deck = okDeck(saved.deck, KINDS) || DECK.slice(), cdeck = okDeck(saved.cdeck, owned()) || basic(owned());
+let aj = Array.isArray(saved.aj) && saved.aj.length === 2 && saved.aj.every(k => AJI[k]) && saved.aj[0] !== saved.aj[1] ? saved.aj : ['ngampar', 'rontek'];
+// The Javanese day turns at sunset, so after 18:00 tonight already belongs to tomorrow
+function tonight() { const d = new Date(), eve = d.getHours() >= 18; if (eve) d.setDate(d.getDate() + 1); const n = Math.round((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(1945, 7, 17)) / 864e5); return {p:((n % 5) + 5) % 5, hari:['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'][d.getDay()], malam:eve || d.getHours() < 5}; }
+let pas = tonight().p, jim = JIMAT[saved.jim] ? saved.jim : 'akik';
+const TEMPAT = {malam:'Ikut malam', kebon:'Kebon pisang', omah:'Rumah kosong', ringin:'Beringin', kubur:'Kuburan', rawa:'Rawa', rimba:'Rimba', setra:'Setra', pesisir:'Pesisir', kawah:'Kawah'};
+let tempat = TEMPAT[saved.tempat] ? saved.tempat : 'malam';
+const sceneNow = () => mode === 'lakon' ? LAKON[lakon].scene : tempat !== 'malam' ? tempat : ['kebon', 'setra', 'omah', 'kubur', 'ringin'][pas], myDeck = () => mode === 'lakon' ? cdeck : deck;
+let G, screen = 'menu', paused = false, speed = 1, acc = 0, last = 0, clock = 0, endT = 0, shake = 0, tintA = 0;
+let parts = [], fallen = [], flash = null, cam = 0, camHold = 0, set, sideSet, dark = false, place = 'kebon', W = 0, H = 0, Z = 1, dpr = 1, bg, kayon;
+const cv = $('#cv'), ctx = cv.getContext('2d');
+
+// ---------- Sound: a small synthesised pelog gamelan over a night drone ----------
+const snd = {on:saved.sound !== false, ac:null, next:0, beat:0, line:[], lastHit:0};
+const PELOG = [0, 120, 270, 670, 785].map(c => 247 * 2 ** (c / 1200)), note = n => PELOG[((n % 5) + 5) % 5] * 2 ** Math.floor(n / 5);
+function env(g, at, a, peak, d) { g.gain.setValueAtTime(.0001, at); g.gain.linearRampToValueAtTime(peak, at + a); g.gain.exponentialRampToValueAtTime(.0001, at + a + d); }
+function tone(f, at, dur, vol, part = [1, 2.76, 5.4]) { const A = snd.ac; part.forEach((m, i) => { const o = A.createOscillator(), g = A.createGain(), d = dur / (1 + i * .9); o.frequency.value = f * m; o.connect(g); g.connect(snd.out); env(g, at, .004, vol / (1 + i * 1.8), d); o.start(at); o.stop(at + d + .05); }); }
+function noise(at, dur, vol, freq, type = 'lowpass') { const A = snd.ac, s = A.createBufferSource(), g = A.createGain(), f = A.createBiquadFilter(); s.buffer = snd.buf; f.type = type; f.frequency.value = freq; s.connect(f); f.connect(g); g.connect(snd.out); env(g, at, .005, vol, dur); s.start(at, Math.random()); s.stop(at + dur + .05); }
+function slide(f0, f1, at, dur, vol, type = 'sine', cut = 4000) { const A = snd.ac, o = A.createOscillator(), g = A.createGain(), f = A.createBiquadFilter(); o.type = type; f.frequency.value = cut; o.connect(f); f.connect(g); g.connect(snd.out); o.frequency.setValueAtTime(f0, at); o.frequency.exponentialRampToValueAtTime(f1, at + dur); env(g, at, .012, vol, dur); o.start(at); o.stop(at + dur + .06); }
+const drum = (at, f, vol) => slide(f * 1.7, f, at, .2, vol), gong = (at, v = .34) => tone(62, at, 4.6, v, [1, 1.51, 2.02, 2.7]);
+const laugh = (at, v = .16) => { for (let i = 0; i < 7; i++) slide(980 - i * 45, 720 - i * 40, at + i * .1 + i * i * .004, .08, v * (1 - i * .09), 'triangle'); };
+const growl = (at, f = 70, v = .42) => { slide(f, f * .62, at, .7, v, 'sawtooth', 260); slide(f * 1.02, f * .6, at, .7, v * .7, 'square', 200); };
+const rooster = at => [[520, 760, .16], [780, 900, .2], [900, 1020, .5], [980, 620, .45]].reduce((t, [a, b, d]) => { slide(a, b, t, d, .24, 'sawtooth', 2200); return t + d * .95; }, at);
+function wake() {
+  if (!snd.on) return;
+  try {
+    if (!snd.ac) {
+      const A = snd.ac = new (window.AudioContext || window.webkitAudioContext)(); snd.out = A.createGain(); snd.out.gain.value = .5;
+      const lim = A.createDynamicsCompressor(); snd.out.connect(lim); lim.connect(A.destination);
+      snd.buf = A.createBuffer(1, A.sampleRate * 2, A.sampleRate); const d = snd.buf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      // night bed: wind through leaves and two slightly detuned low reeds
+      const w = A.createBufferSource(), wf = A.createBiquadFilter(), wg = A.createGain(), lfo = A.createOscillator(), lg = A.createGain(); w.buffer = snd.buf; w.loop = true; wf.type = 'bandpass'; wf.frequency.value = 420; wf.Q.value = .7; wg.gain.value = .035; lfo.frequency.value = .09; lg.gain.value = .022; lfo.connect(lg); lg.connect(wg.gain); w.connect(wf); wf.connect(wg); wg.connect(snd.out); w.start(); lfo.start();
+      for (const f of [61.7, 62.3, 92.4]) { const o = A.createOscillator(), g = A.createGain(); o.frequency.value = f; g.gain.value = .035; o.connect(g); g.connect(snd.out); o.start(); }
+    }
+    if (snd.ac.state !== 'running') snd.ac.resume().catch(() => {});
+  } catch { snd.on = false; }
+}
+function music() {
+  if (!snd.ac || !snd.on || snd.ac.state !== 'running') return;
+  const A = snd.ac, quiet = screen !== 'play' || paused;
+  if (snd.next < A.currentTime) snd.next = A.currentTime + .06;
+  while (snd.next < A.currentTime + .3) {
+    const b = snd.beat % 16, at = snd.next, len = quiet ? .66 : [.48, .4, .33][pathetOf(G)];
+    if (b === 0) { let n = 2 + Math.floor(Math.random() * 3); snd.line = Array.from({length:16}, () => n = Math.max(0, Math.min(8, n + [-2, -1, -1, 1, 1, 2][Math.floor(Math.random() * 6)]))); gong(at, quiet ? .16 : .24); }
+    if (b % 8 === 5) for (let i = 0; i < 4; i++) slide(4300, 4200, at + i * .05, .03, .012);   // cricket
+    const n = snd.line[b] || 0, nx = snd.line[(b + 1) % 16] || 0, v = quiet ? .05 : .08;
+    tone(note(n), at, 1, v); if (b % 4 === 3) tone(note(n) * .5, at, 1.9, v * 1.3);
+    if (!quiet) { tone(note(nx + 5), at + len / 2, .35, .03); if (b % 2) tone(note(n + 5), at + len * .25, .3, .022); if ([0, 3, 6, 8, 10, 14].includes(b)) drum(at, b % 8 ? 120 : 76, .22); if (b % 4 === 1) drum(at + len / 2, 170, .1); }
+    snd.beat++; snd.next += len;
+  }
+}
+setInterval(music, 110);
+const sfx = (k, o = {}) => {
+  if (!snd.ac || !snd.on || snd.ac.state !== 'running') return; const t = snd.ac.currentTime;
+  if (k === 'spawn') { tone(note(4 + KINDS.indexOf(o.k) % 6), t, .4, .1); if (o.k === 'kunti' || o.k === 'sundel') laugh(t + .05); else if (['gender', 'ijo', 'begu', 'parakang', 'cindaku', 'gerasi', 'banyu', 'celuluk'].includes(o.k)) growl(t + .03, {cindaku:110, banyu:90, celuluk:120}[o.k] || 68); else if (o.k === 'aul') slide(300, 620, t + .05, .7, .16, 'triangle'); else if (o.k === 'ahool') slide(520, 1300, t + .05, .4, .12, 'triangle'); else if (o.k === 'ular') noise(t + .04, .5, .16, 5200, 'highpass'); else if (o.k === 'glundung') for (let i = 0; i < 5; i++) drum(t + i * .09, 110 - i * 8, .2); else if (o.k === 'pocong') { drum(t + .05, 70, .3); drum(t + .3, 70, .24); } else if (o.k === 'andong') for (let i = 0; i < 4; i++) tone(1650, t + i * .16, .5, .05, [1, 2.4]); else if (o.k === 'babi') growl(t, 150, .12); }
+  else if (k === 'hit') { if (t - snd.lastHit > .07) { snd.lastHit = t; noise(t, .05, .09, 2600, 'bandpass'); } }
+  else if (k === 'boom') { noise(t, .4, .4, 700); drum(t, 55, .4); }
+  else if (k === 'up') [5, 7, 9].forEach((n, i) => tone(note(n), t + i * .08, .5, .12));
+  else if (k === 'aji') { gong(t, .45); if (o.k === 'ngampar') { noise(t, .7, .3, 900); growl(t, 90, .25); } else if (o.k === 'sirep') slide(700, 220, t, 1.2, .1); else if (o.k === 'pelet') laugh(t + .1, .12); else if (o.k === 'teluh' || o.k === 'kesurupan') slide(160, 480, t, .8, .12, 'sawtooth', 900); else [5, 8, 10].forEach((n, i) => tone(note(n), t + i * .1, 1, .12)); }
+  else if (k === 'lolong') { slide(280, 640, t, .5, .16, 'triangle'); slide(640, 420, t + .5, .6, .13, 'triangle'); }
+  else if (k === 'takut') laugh(t, .13);
+  else if (k === 'bos') { gong(t, .6); growl(t + .1, 52, .34); growl(t + .7, 46, .3); }
+  else if (k === 'subuh') rooster(t);
+  else if (k === 'no') drum(t, 90, .2);
+  else if (k === 'win') [5, 6, 8, 10].forEach((n, i) => tone(note(n), t + i * .16, 1.2, .16));
+  else if (k === 'lose') [7, 5, 4, 2].forEach((n, i) => tone(note(n), t + i * .24, 1.4, .13));
+};
+
+// ---------- Stage painting ----------
+function themeDark() { const s = root.dataset.side, t = root.dataset.theme; return s ? s === 'bayangan' : t ? t === 'dark' : darkMq.matches; }
+function mk(w, h) { const c = document.createElement('canvas'); c.width = Math.max(1, Math.ceil(w)); c.height = Math.max(1, Math.ceil(h)); return c; }
+const seeded = s => () => (s = s * 16807 % 2147483647) / 2147483647;
+const KAYON = 'M-24 0L24 0L27-14C54-22 62-54 53-84C46-114 17-140 0-198C-17-140-46-114-53-84C-62-54-54-22-27-14Z';
+function paintKayon(side, res) {
+  const c0 = mk(140 * res, 215 * res), c = c0.getContext('2d'), pal = PAL[dark ? 'dark' : 'light'], T = pal.team[side], body = pth(KAYON);
+  c.scale(res, res); c.translate(70, 206); c.lineJoin = c.lineCap = 'round';
+  c.strokeStyle = pal.o; c.lineWidth = 9; c.stroke(body); c.strokeStyle = pal.g; c.lineWidth = 6.5; c.stroke(body);
+  const gr = c.createLinearGradient(0, -198, 0, 0); gr.addColorStop(0, T[2]); gr.addColorStop(.45, T[0]); gr.addColorStop(1, T[1]); c.fillStyle = gr; c.fill(body);
+  c.save(); c.setLineDash([0, 8]); c.strokeStyle = dark ? '#2a1006' : '#fff6df'; c.lineWidth = 3.2; c.stroke(body); c.restore();
+  c.save(); c.translate(0, -8); c.scale(.84, .86); c.strokeStyle = pal.g; c.lineWidth = 1.6; c.stroke(body); c.restore();
+  // tree of life: trunk, mirrored curling branches, leaves, fruit
+  for (const m of [1, -1]) { c.save(); c.scale(m, 1); c.strokeStyle = pal.g; c.fillStyle = pal.g;
+    for (let i = 0; i < 6; i++) { const y = -68 - i * 17, w = [33, 34, 29, 21, 13, 7][i]; c.lineWidth = 2.6 - i * .25; c.beginPath(); c.moveTo(1, y); c.bezierCurveTo(w * .4, y - 2, w * .9, y - 1, w, y - 11); c.bezierCurveTo(w, y - 19, w * .62, y - 18, w * .66, y - 11); c.stroke();
+      c.beginPath(); c.arc(w * .68, y - 10, 2.2, 0, 7); c.fill(); if (i < 4) { c.beginPath(); c.ellipse(w * .5, y + 3.500, 4.500, 1.900, -.4, 0, 7); c.fill(); } }
+    c.restore(); }
+  c.fillStyle = pal.l; c.strokeStyle = pal.o; c.lineWidth = .8; for (const d of ['M-5-50C-3-90-2-130 0-176C2-130 3-90 5-50Z']) { c.fill(pth(d)); c.stroke(pth(d)); }
+  // tiered gate at the foot
+  for (const [k, d] of [['g', 'M-30-8L30-8L30-3L-30-3Z'], ['w', 'M-22-38L22-38L24-8L-24-8Z'], ['l', 'M-8-32L8-32L8-8L-8-8Z'], ['T', 'M-32-36L0-58L32-36C22-40-22-40-32-36Z'], ['g', 'M-19-50L0-66L19-50C12-53-12-53-19-50Z'], ['T', 'M-3-64L0-74L3-64Z']]) { c.fillStyle = ink(pal, side, k); c.fill(pth(d)); c.stroke(pth(d)); }
+  c.strokeStyle = pal.g; c.lineWidth = 1.2; c.stroke(pth('M0-32L0-8M-16-32L-16-12M16-32L16-12'));
+  c.strokeStyle = pal.o; c.lineWidth = .9;                // kala, the guardian face above the gate
+  for (const [k, d] of [['g', 'M-20-92C-26-112-10-112-8-106C-4-116 4-116 8-106C10-112 26-112 20-92C22-78 12-70 0-70C-12-70-22-78-20-92Z'], ['w', ci(-8.5, -93, 5.6) + ci(8.5, -93, 5.6)], ['o', ci(-8, -92.5, 2.5) + ci(8, -92.5, 2.5)], ['r', 'M-13-83C-6-80 6-80 13-83C11-74 6-72 0-72C-6-72-11-74-13-83Z'], ['w', 'M-11-83L-8.500-75L-6-82ZM6-82L8.500-75L11-83ZM-3-81.500L-1.500-77L0-81.500ZM0-81.500L1.500-77L3-81.500Z'], ['T', 'M-3-89L3-89L4-84L-4-84Z']]) { c.fillStyle = ink(pal, side, k); c.fill(pth(d)); c.stroke(pth(d)); }
+  return c0;
+}
+// The sky is one screen wide and stays put; the land is painted per 1200-wide stretch of the lane,
+// every other stretch mirrored so the joins match and the long road does not look copied.
+let land = [];
+function paintStage() {
+  place = G && screen === 'play' ? place : sceneNow();
+  const vw = W / Z, vh = H / Z, gy = vh - DEPTH * YS - 30, res = Z * dpr, s = SC[place], q = dark ? s.D : s.L, cx = vw / 2;
+  const A = dark ? mix(q[1], q[2], .62) : q[3], B = dark ? mix(q[2], q[3], .5) : q[4], K = dark ? mix(q[2], q[3], .9) : mix(q[4], '#000000', .22), lit = dark ? '#ffe9a0' : '#fff3b8';
+  const c0 = mk(vw * res, vh * res), c = c0.getContext('2d'), r = seeded(77); c.scale(res, res);
+  let g = c.createRadialGradient(cx, gy * .3, 20, cx, gy * .55, Math.max(740, vw * .62));
+  (dark ? [[0, q[0]], [.28, q[1]], [.66, q[2]], [1, q[3]]] : [[0, q[0]], [.5, q[1]], [1, q[2]]]).forEach(e => g.addColorStop(...e)); c.fillStyle = g; c.fillRect(0, 0, vw, vh);
+  // the moon, and curling cloud bands in the spirit of coastal batik
+  const mx = vw * .76, my = Math.max(64, gy * .26);
+  c.fillStyle = dark ? mix(q[0], '#ffffff', .45) : mix(q[2], '#ffffff', .72); c.beginPath(); c.arc(mx, my, 34, 0, 7); c.fill(); c.strokeStyle = dark ? mix(q[0], q[1], .5) : q[4]; c.lineWidth = 1.6; c.stroke(); c.beginPath(); c.arc(mx, my, 41, 0, 7); c.stroke();
+  c.lineWidth = 2; c.strokeStyle = dark ? mix(q[1], q[2], .55) : q[3];
+  for (let i = 0; i < Math.ceil(vw / 150); i++) { const x = 80 + i * 150 + r() * 50, y = 44 + r() * gy * .34; for (let k = 0; k < 3; k++) { c.beginPath(); c.arc(x, y, 18 - k * 5, Math.PI, 0); c.arc(x + 24 - k * 2, y, 12 - k * 3.5, Math.PI, 0); c.arc(x - 23 + k * 2, y, 10 - k * 3, Math.PI, 0); c.stroke(); } }
+  // poleng: the black and white cloth tied around guarded places
+  for (let y = 0; y < 2; y++) for (let x = 0; x < vw / 9; x++) { c.fillStyle = (x + y) % 2 ? (dark ? '#0d0508' : '#1c1016') : dark ? '#b98f56' : '#fffaf0'; c.fillRect(x * 9, y * 8, 9.5, 8.5); }
+  c.fillStyle = dark ? '#c98227' : '#f2c12e'; c.fillRect(0, 16, vw, 2.5);
+  land = [];
+  for (let i = 0; i < LANE; i++) {
+    const c1 = mk(SEG * res, vh * res), d = c1.getContext('2d'), rr = seeded(77 + i * 31); d.scale(res, res); if (i % 2) { d.translate(SEG, 0); d.scale(-1, 1); }
+    paintDeco(d, place, gy, A, B, K, lit, seeded(1300 + place.length * 71 + i * 977), i);
+    // gedebog: the banana trunk that holds every puppet
+    g = d.createLinearGradient(0, gy - 8, 0, vh); const lush = place === 'kebon' || place === 'rimba';
+    (dark ? [[0, mix(q[1], '#ffffff', .12)], [.1, mix(q[1], q[2], .55)], [.6, mix(q[2], q[3], .3)], [1, q[3]]] : lush ? [[0, '#dbe8a0'], [.1, '#a9c963'], [.6, '#7fae48'], [1, '#3f7433']] : [[0, mix('#dbe8a0', q[2], .35)], [.1, mix('#a9c963', q[4], .45)], [.6, mix('#7fa650', q[4], .4)], [1, mix('#3d6434', q[4], .12)]]).forEach(e => g.addColorStop(...e)); d.fillStyle = g; d.fillRect(-1, gy - 8, SEG + 2, vh);
+    d.strokeStyle = dark ? 'rgba(10,4,2,.3)' : 'rgba(40,66,36,.28)'; d.lineWidth = 1;
+    for (let k = 0; k < 90; k++) { const x = rr() * (SEG - 60), y = gy + 2 + rr() * (vh - gy), w = 40 + rr() * Math.min(160, SEG - x); d.beginPath(); d.moveTo(x, y); d.quadraticCurveTo(x + w / 2, y + 2, x + w, y); d.stroke(); }
+    land.push(c1);
+  }
+  bg = c0;
+}
+function rebuild() {
+  dark = themeDark(); const r = cv.parentElement.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1); W = Math.max(200, r.width); H = Math.max(120, r.height);
+  cv.width = W * dpr; cv.height = H * dpr; Z = W / SEG; if (H / Z > 580) Z = H / 400;
+  set = bakeAll(dark, Math.max(1.2, Z * dpr)); kayon = [0, 1].map(s => paintKayon(s, Math.max(1.2, Z * dpr))); paintStage(); paintCards();
+}
+function paintCards() {
+  if (!set) return;                                  // figures are not baked yet; rebuild() calls this again
+  document.querySelectorAll('canvas[data-k]').forEach(q => {
+    const k = q.dataset.k, s = +q.dataset.s, w = q.clientWidth || 56, h = q.clientHeight || 52, B = BOX[k] || [-40, -100, 80, 106], reach = {wewe:26, begu:34, gender:20, ijo:16, banyu:20, celuluk:26, gerasi:44}[k] || 0, back = k === 'ahool' ? 44 : 0; q.width = w * 2; q.height = h * 2;
+    const c = q.getContext('2d'), z = Math.min(w / (B[2] + reach - 8), h / (B[3] - 4), 1.15) * (back ? .72 : 1); c.scale(2, 2); c.translate(w / 2, h - 2); c.scale(s ? -z : z, z); c.translate(-(B[0] + (B[2] + reach) / 2), -(B[1] + B[3]) + 2 + (ART[k].float || 0)); drawPuppet(c, sideBake()[s], k, {t:.35, ph:0});
+  });
+}
+const sideBake = () => sideSet && sideSet.dark === dark ? sideSet : (sideSet = Object.assign(bakeAll(dark, 2), {dark}));
+
+// ---------- Effects ----------
+const fx = (x, y, n, col, sp = 70, up = 40) => { if (calm.matches) n = Math.min(n, 2); for (let i = 0; i < n && parts.length < 380; i++) { const a = Math.random() * 6.28, v = sp * (.3 + Math.random()); parts.push({x, y, vx:Math.cos(a) * v, vy:Math.sin(a) * v * .7 - up, t:0, T:.3 + Math.random() * .35, c:col, r:1.4 + Math.random() * 2.2}); } };
+const ring = (x, y, r, col, T = .4) => parts.push({ring:r, x, y, t:0, T, c:col});
+const word = (x, y, s, col) => { if (parts.length < 380) parts.push({word:s, x, y, vx:0, vy:-34, t:0, T:.8, c:col}); };
+const sy = y => H / Z - DEPTH * YS - 30 + y * YS;
+const beam = (x0, y0, x, y, c) => parts.push({line:[x0, y0], x, y, t:0, T:.35, c});
+function digest() {
+  const quiet = G.mode === 'demo', P = PAL[dark ? 'dark' : 'light'], mine = e => G.mode === 'dua' || e.s === 0, violet = dark ? '#d9a0ff' : '#7d3fb0', pale = dark ? '#fff3cf' : '#ffffff';
+  for (const e of G.ev) {
+    const y = e.y != null ? sy(e.y) : 0;
+    if (e.e === 'hit') {
+      if (e.k === 'api') { ring(e.x, y - 18, 58, '#ff8a1f'); fx(e.x, y - 18, 16, '#ffc23d', 170, 60); shake = Math.min(7, shake + 3); if (!quiet) sfx('boom'); }
+      else if (e.k === 'leak') { ring(e.x, y - 24, 42, '#ff9a2f', .3); fx(e.x, y - 24, 8, '#ff8a1f', 110, 30); if (!quiet) sfx('hit'); }
+      else if (U[e.k].r > 18 || e.k === 'begu') { ring(e.x, y - 4, 44, P.g, .3); fx(e.x, y - 6, 8, P.l, 120, 50); shake = Math.min(7, shake + 2); if (!quiet) sfx('hit'); }
+      else if (e.k === 'santet' || e.k === 'suanggi' || e.k === 'kunti') fx(e.x, y - 36, 3, violet, 60, 20);
+      else { fx(e.x, y - 34, 2, U[e.k].leech ? P.r : P.g, 70, 20); if (!quiet) sfx('hit'); }
+    } else if (e.e === 'die') { if (fallen.length < 60) fallen.push({...e, t:0, rot:(Math.random() < .5 ? -1 : 1) * (1 + Math.random())}); fx(e.x, y - 30, 4, P.team[e.s][0], 80, 50); if (e.boss) { shake = 12; fx(e.x, y - 70, 40, P.g, 200, 80); if (!quiet) { sfx('boom'); say('Sang penunggu roboh.', 3); } } }
+    else if (e.e === 'heal') { word(e.x, y - 70, '+', dark ? '#24401a' : '#1f8a4c'); fx(e.x, y - 30, 3, dark ? '#fff0c0' : '#8a8f86', 24, 46); }
+    else if (e.e === 'steal') (e.n > 1 || Math.random() < .3) && word(e.x, y - 50, '+' + e.n, dark ? '#4a1c04' : '#a86c00');
+    else if (e.e === 'spawn') { if (!quiet && mine(e)) sfx('spawn', e); }
+    else if (e.e === 'up') { if (!quiet && mine(e)) sfx('up'); }
+    else if (e.e === 'rise') { ring(e.x, y - 30, 34, pale, .5); fx(e.x, y - 20, 8, pale, 50, 60); }
+    else if (e.e === 'luput') word(e.x, y - 80, 'luput', dark ? '#3a1408' : '#6a5a64');
+    else if (e.e === 'panggil') { ring(e.x, y - 20, 24, pale, .4); fx(e.x, y - 16, 5, pale, 40, 40); }
+    else if (e.e === 'kutuk') { ring(e.x, y - 34, 30, violet, .5); fx(e.x, y - 30, 8, violet, 60, 50); }
+    else if (e.e === 'culik') { beam(e.fx, sy(e.fy) - 60, e.x, y - 34, P.h); fx(e.x, y - 30, 8, P.v, 80, 40); }
+    else if (e.e === 'rasuk') { ring(e.x, y - 34, 38, violet, .55); fx(e.x, y - 50, 10, violet, 60, 60); }
+    else if (e.e === 'sadar') fx(e.x, y - 50, 5, pale, 50, 50);
+    else if (e.e === 'lahap') word(e.x, y - 60, 'nyam', dark ? '#3a1408' : '#8a4a12');
+    else if (e.e === 'lolong') { ring(e.x, y - 60, 130, P.F, .6); ring(e.x, y - 60, 80, P.g, .45); if (!quiet) sfx('lolong'); }
+    else if (e.e === 'takut') { ring(e.x, y - 50, 115, violet, .55); fx(e.x, y - 70, 8, violet, 120, 20); if (!quiet) sfx('takut'); }
+    else if (e.e === 'gulung') { ring(e.x, y - 30, 30, P.l, .4); fx(e.x, y - 24, 6, P.g, 60, 30); }
+    else if (e.e === 'aji') {
+      const col = {ngampar:P.g, sekilan:P.g, rontek:pale, teluh:violet, sirep:dark ? '#9fc4ff' : '#4a7fd0', pelet:dark ? '#ff9ab0' : '#e0487a', kesurupan:'#ff5a2a', halimun:dark ? '#cfe6dc' : '#8fb0a6', kemenyan:pale, sajen:P.g}[e.k];
+      if (e.k === 'ngampar') { for (let i = 0; i < 3; i++) ring(e.x, sy(60) - 60, 180 + i * 110, i % 2 ? P.team[e.s][0] : P.g, .55 + i * .12); shake = 9; } else { flash = {c:col, t:0, T:.7}; ring(e.x, sy(60) - 90, 120, col, .7); }
+      if (!quiet) { sfx('aji', e); if (!mine(e) || G.mode === 'dua') say(`${G.mode === 'dua' ? 'Pemain ' + (e.s + 1) : 'Lawan'} merapal ${AJI[e.k].n}.`, 2.4); else if (e.s === 0) say(`${AJI[e.k].n}: ${AJI[e.k].note}`, 2.4); }
+    }
+    else if (e.e === 'nyala') { for (let i = 0; i < 3; i++) ring(e.x, sy(60) - 60, 260 + i * 130, i % 2 ? '#ff8a1f' : P.g, .7 + i * .12); fx(e.x, sy(60) - 100, 40, '#ff9a2f', 220, 90); shake = 11; if (!quiet) { sfx('aji', {k:'ngampar'}); say('Gunungan lawan menyala lagi dan menghempaskan pasukanmu. Bertahan sampai subuh.', 4); } }
+    else if (e.e === 'jam') { if (!quiet) say(`Jam ${jamOf(G.t)}. Gelombang arwah baru datang.`, 2.6); }
+    else if (e.e === 'bos') { flash = {c:'#5a0d12', t:0, T:1}; shake = 10; if (!quiet) { sfx('bos'); say(`${e.n} keluar dari gunungan.`, 4); } }
+    else if (e.e === 'subuh') { flash = {c:'#ffd9a0', t:0, T:2.4}; if (!quiet) sfx('subuh'); for (const u of G.units) if (u.s) { u.hp = 0; G.ev.length < 200 && fx(u.x, sy(u.y) - 30, 6, pale, 60, 70); } }
+    else if (e.e === 'fall') { shake = 12; fx(G.base[e.s].x, sy(60) - 90, 46, P.g, 220, 80); if (!quiet) sfx('boom'); }
+  }
+  G.ev.length = 0;
+}
+const jamOf = t => { const m = 18 * 60 + Math.floor(Math.min(1, t / DAWN) * 660); return String(Math.floor(m / 60) % 24).padStart(2, '0') + '.' + String(m % 60 - m % 5 % 60).padStart(2, '0'); };
+
+// ---------- Frame ----------
+function bar(x, y, w, f, col) { ctx.fillStyle = dark ? '#1a0a05' : '#26130d'; ctx.fillRect(x - w / 2 - 1, y - 1, w + 2, 5); ctx.fillStyle = col; ctx.fillRect(x - w / 2, y, w * Math.max(0, f), 3); }
+function drawBase(b, t) {
+  const gy = sy(b.y), f = b.hp / b.m, P = PAL[dark ? 'dark' : 'light']; ctx.save(); ctx.translate(b.x, gy + 10);
+  if (b.hp <= 0) { const q = Math.min(1, endT / 1.3); ctx.rotate((b.s ? 1 : -1) * q * q * 1.15); ctx.translate(0, q * q * 46); ctx.globalAlpha = 1 - Math.max(0, q - .7) * 2; }
+  else if (!calm.matches) ctx.rotate(Math.sin(t * .9 + b.s * 2) * .012 + (b.f > 0 ? Math.sin(t * 70) * .012 : 0));
+  ctx.strokeStyle = dark ? '#2a1006' : '#4a2a14'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(0, 22); ctx.stroke();
+  ctx.save(); if (b.s) ctx.scale(-1, 1); ctx.drawImage(kayon[b.s], -70, -206, 140, 215); ctx.restore();
+  if (f < .995) {                                     // the leaf burns from its tip down as health drops
+    const y = -204 + 190 * (1 - f); ctx.save(); ctx.clip(pth(KAYON)); ctx.fillStyle = dark ? 'rgba(16,5,2,.86)' : 'rgba(44,24,18,.86)'; ctx.beginPath(); ctx.moveTo(-70, -210); ctx.lineTo(70, -210);
+    for (let x = 70; x >= -70; x -= 10) ctx.lineTo(x, y + Math.sin(x * .33 + t * 5) * 4 + (x / 10 % 2 ? 5 : -3)); ctx.closePath(); ctx.fill();
+    ctx.lineWidth = 3.5; ctx.strokeStyle = '#ff7a1a'; ctx.stroke(); ctx.lineWidth = 1.4; ctx.strokeStyle = P.F; ctx.stroke(); ctx.restore();
+    if (!calm.matches && f < .6 && f > 0 && Math.random() < .25) parts.push({x:b.x + (Math.random() - .5) * 60, y:gy + 10 + y + 10, vx:(Math.random() - .5) * 14, vy:-34, t:0, T:.9, c:'#ff9a2f', r:2});
+  }
+  ctx.restore();
+}
+let mist = null, lite = false, slowT = 0, seen = 0;   // lite: drop puppet rotations when a big crowd makes frames slow
+function fog(t, front) {                              // slow incense smoke behind and in front of the crowd
+  if (!mist || mist.dark !== dark) { mist = mk(256, 64); mist.dark = dark; const c = mist.getContext('2d'), g = c.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, dark ? 'rgba(255,236,196,.34)' : 'rgba(255,255,255,.8)'); g.addColorStop(1, 'rgba(255,245,225,0)'); c.scale(1, .25); c.fillStyle = g; c.fillRect(0, 0, 256, 256); }
+  const s = calm.matches ? 0 : t; for (let i = 0; i < 3; i++) { const w = 520 + i * 90, P = 1150 + i * 230, o = ((s * (9 + i * 5) * (front ? -1 : 1) + i * 470 + front * 220) % P + P) % P, y = sy(front ? 66 + i * 18 : -34 + i * 10); ctx.globalAlpha = front ? .55 : .8; for (let x = Math.floor((cam - w - o) / P) * P + o; x < cam + W / Z; x += P) ctx.drawImage(mist, x, y, w, 66); } ctx.globalAlpha = 1;
+}
+function draw(t, al) {
+  const vw = W / Z, vh = H / Z, P = PAL[dark ? 'dark' : 'light'];
+  let sx = 0, syy = 0; if (shake > .2 && !calm.matches) { sx = (Math.random() - .5) * shake; syy = (Math.random() - .5) * shake * .6; }
+  ctx.setTransform(Z * dpr, 0, 0, Z * dpr, sx * Z * dpr, syy * Z * dpr); ctx.drawImage(bg, 0, 0, vw, vh);
+  ctx.setTransform(Z * dpr, 0, 0, Z * dpr, (-cam + sx) * Z * dpr, syy * Z * dpr);
+  land.forEach((L, i) => { const x0 = i * SEG; if (x0 < cam + vw + 2 && x0 + SEG > cam - 2) ctx.drawImage(L, x0 - .5, 0, SEG + 1, vh); });
+  const cx = cam + vw / 2;
+  // the night moves on: each pathet stains the cloth a little
+  const ph = pathetOf(G), Q = SC[place].D, glow = dark ? mix(Q[0], '#ffffff', .4) : '#ffd65c', rg = rgb(glow); tintA += ((ph ? 1 : 0) - tintA) * .02; if (tintA > .01) { ctx.fillStyle = ph === 2 ? `rgba(226,70,60,${(dark ? .16 : .13) * tintA})` : `rgba(40,70,170,${(dark ? .2 : .12) * tintA})`; ctx.fillRect(cam, 18.5, vw, vh - DEPTH * YS - 56.5); }
+  const fl = calm.matches ? 1 : 1 + Math.sin(t * 11) * .03 + Math.sin(t * 7.3) * .04, gl = ctx.createRadialGradient(cx, 62, 6, cx, 62, 260 * fl);
+  gl.addColorStop(0, `rgba(${rg},${dark ? .8 : .55})`); gl.addColorStop(1, `rgba(${rg},0)`); ctx.fillStyle = gl; ctx.fillRect(cx - 300, 18, 600, 330);
+  if (!dark) {                                        // the blencong lamp hangs only on the dalang's side
+    ctx.save(); ctx.translate(cx, 16); ctx.scale(.82, .82); ctx.rotate(calm.matches ? 0 : Math.sin(t * .8) * .03); ctx.lineWidth = 1.6; ctx.strokeStyle = '#7a5212'; ctx.stroke(pth('M-16 40L0 0L16 40')); ctx.lineWidth = .9; ctx.strokeStyle = P.o; ctx.fillStyle = '#c9922c';
+    for (const d of ['M-18 42C-40 30-50 34-62 24C-58 44-44 54-22 56Z', 'M18 42C40 30 50 34 62 24C58 44 44 54 22 56Z', 'M-26 40L26 40C26 58 12 66 0 66C-12 66-26 58-26 40Z']) { ctx.fill(pth(d)); ctx.stroke(pth(d)); }
+    ctx.fillStyle = '#f2c230'; ctx.fillRect(-28, 37, 56, 6); ctx.strokeRect(-28, 37, 56, 6); ctx.translate(0, 66); ctx.scale(1, fl); ctx.fillStyle = '#ff8a1f'; ctx.fill(pth('M-8-4C-9 8-3 10-2 22C4 14 10 8 8-4Z')); ctx.fillStyle = '#ffe27a'; ctx.fill(pth('M-4-4C-5 4-1 6 0 13C3 7 5 4 4-4Z')); ctx.restore();
+  }
+  for (const b of G.base) drawBase(b, t);
+  for (const f of fallen) { const q = f.t / .55, y = sy(f.y); ctx.save(); ctx.globalAlpha = 1 - q * q; ctx.translate(f.x, y + q * 16 - Math.sin(q * 3.14) * 18); ctx.rotate(f.rot * q); ctx.scale(f.s ? -(f.g || 1) : f.g || 1, f.g || 1); drawPuppet(ctx, set[f.s], f.k, {t, ph:0}); ctx.restore(); }
+  const us = G.units.slice().sort((a, b) => (U[a.k].fly ? 999 : a.y) - (U[b.k].fly ? 999 : b.y));
+  fog(t, 0);
+  // shadows and rods for every visible figure go out in three batched paths, then the puppets on top
+  const vis = [], shade = new Path2D(), rod = [new Path2D(), new Path2D()];
+  for (const u of us) {
+    const x = u.px + (u.x - u.px) * al; if (x < cam - 130 || x > cam + vw + 130) continue;
+    const pop = Math.min(1, u.age / .3), y = sy(u.py + (u.y - u.py) * al) + (1 - pop) * (1 - pop) * 60, R = U[u.k].r * u.g, fl = ART[u.k].float;
+    shade.moveTo(x + R * 1.25, y + 1); shade.ellipse(x, y + 1, R * 1.25, R * .3, 0, 0, 7);
+    const q = rod[R > 18 ? 1 : 0]; q.moveTo(x, y + (fl ? -fl - 14 : -20)); q.lineTo(x, y + 13); vis.push([u, x, y]);
+  }
+  ctx.fillStyle = dark ? 'rgba(12,4,2,.32)' : 'rgba(30,40,20,.25)'; ctx.fill(shade);
+  ctx.strokeStyle = dark ? '#1c0a05' : '#e6d6a8'; ctx.lineWidth = 1.8; ctx.stroke(rod[0]); ctx.lineWidth = 3; ctx.stroke(rod[1]);
+  seen = vis.length;
+  for (const [u, x, y] of vis) {
+    const d = U[u.k], g = u.g, R = d.r * g, p = G.players[u.o];
+    ctx.save(); ctx.translate(x, y);
+    if (u.boss) { ctx.strokeStyle = P.g; ctx.lineWidth = 2.5; ctx.setLineDash([6, 7]); ctx.lineDashOffset = -t * 18; ctx.beginPath(); ctx.ellipse(0, 1, R * 1.7, R * .5, 0, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
+    if (u.sl > 0) { ctx.strokeStyle = dark ? '#cfe0ff' : '#5a86c8'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(0, 0, R * 1.5, R * .42, 0, t * 5, t * 5 + 4.2); ctx.stroke(); }
+    const veil = p && G.players.some(o => o.s === u.s && o.veil > 0), hasty = u.hs > 0 || G.players.some(o => o.s === u.s && o.haste > 0); if (u.hid > 0 || veil) ctx.globalAlpha = u.s && G.mode !== 'dua' ? (veil ? .3 : .13) : .42;
+    if (hasty) { ctx.strokeStyle = dark ? '#ff8a50' : '#e2501e'; ctx.lineWidth = 1.8; ctx.globalAlpha *= .8; for (let i = 0; i < 3; i++) { const q = (t * 2.2 + i * .33) % 1, X = (u.s ? 1 : -1) * (R + 4 + q * 14), Y = -14 - i * 15 * g; ctx.beginPath(); ctx.moveTo(X, Y); ctx.lineTo(X + (u.s ? 11 : -11), Y); ctx.stroke(); } ctx.globalAlpha /= .8; }
+    ctx.save(); ctx.scale(u.s ? -g : g, g); if (u.fr > 0) ctx.scale(-1, 1); drawPuppet(ctx, set[u.s], u.k, {a:u.a, t, ph:u.ph, mv:u.mv, hit:u.f > 0, lite}); ctx.restore(); ctx.globalAlpha = 1;
+    if (u.wrap > 0) { ctx.fillStyle = P.l; ctx.strokeStyle = P.g; ctx.lineWidth = 1.4; const h = Math.min(46, ART[u.k].h * .5) * g; ctx.beginPath(); ctx.roundRect(-R * 1.15, -h - 6, R * 2.3, h, 6); ctx.fill(); ctx.stroke(); for (let i = 1; i < 4; i++) { ctx.beginPath(); ctx.moveTo(-R * 1.1, -6 - h * i / 4); ctx.lineTo(R * 1.1, -10 - h * i / 4); ctx.stroke(); } }
+    if (d.taunt) { ctx.strokeStyle = P.g; ctx.globalAlpha = .5; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(0, 1, R * 2 + Math.sin(t * 4) * 3, R * .6, 0, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
+    const top = -(ART[u.k].h * g + (ART[u.k].float || 0)) - (u.boss ? 22 : 7); if (u.hp < u.m * .98 || u.boss) bar(0, top, u.boss ? 64 : Math.max(16, R * 1.9), u.hp / u.m, P.team[u.s][dark ? 2 : 0]);
+    if (u.boss) { ctx.fillStyle = dark ? '#1a0a05' : '#2a0c18'; ctx.font = '400 15px Rakkas,Georgia,serif'; ctx.textAlign = 'center'; ctx.fillText(G.boss ? G.boss.n : '', 0, top - 8); }
+    if (u.dt > 0) { ctx.fillStyle = dark ? '#c98cf0' : '#7d3fb0'; for (let i = 0; i < 2; i++) { const q = (t * 1.1 + i * .5 + u.ph) % 1; ctx.globalAlpha = 1 - q; ctx.beginPath(); ctx.arc(Math.sin(u.ph + i * 3) * R * .7, top * (.35 + q * .6), 3.2 - q * 2, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; }
+    if (u.fr > 0) { ctx.fillStyle = dark ? '#1a0a05' : '#4a2a6a'; ctx.font = '800 17px "Alegreya Sans",sans-serif'; ctx.textAlign = 'center'; ctx.fillText('!', Math.sin(t * 30) * 2, top - 2); }
+    if (u.ps > 0) { ctx.strokeStyle = dark ? '#e7b8ff' : '#8b3fc0'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.ellipse(0, top - 2, 10, 3.6, Math.sin(t * 3) * .2, 0, 7); ctx.stroke(); }
+    if (p && p.ward > 0) { ctx.strokeStyle = dark ? '#ffe9b0' : '#d99a00'; ctx.globalAlpha = .55 + Math.sin(t * 8 + u.ph) * .25; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, top * .48, R * 1.5 + 5, -top * .56, 0, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; }
+    if (p && p.again > 0) { ctx.fillStyle = dark ? 'rgba(255,240,190,.5)' : 'rgba(255,255,255,.85)'; ctx.beginPath(); ctx.ellipse(0, 1, R * 1.4, R * .36, 0, 0, 7); ctx.fill(); }
+    if (u.st > 0) { if (u.st > 1.1) { ctx.fillStyle = dark ? '#1a0a05' : '#35506f'; ctx.font = '800 13px "Alegreya Sans",sans-serif'; ctx.textAlign = 'left'; const q = (t * .8 + u.ph) % 1; ctx.globalAlpha = 1 - q; ctx.fillText('z', 5 + q * 8, top + 4 - q * 14); ctx.globalAlpha = 1; } else { ctx.fillStyle = P.F; for (let i = 0; i < 3; i++) { const a = t * 7 + i * 2.1; ctx.beginPath(); ctx.arc(Math.cos(a) * 11, top - 3 + Math.sin(a) * 3, 2, 0, 7); ctx.fill(); } } }
+    ctx.restore();
+  }
+  for (const s of G.shots) {
+    const q = Math.min(1, s.q + al * STEP / s.T), z0 = {cahaya:150, api:82, jerit:60, jarum:56, mata:66, lembing:88}[s.k] || 46, tall = s.t && s.t.k ? Math.min(60, ART[s.t.k].h * .5 + (U[s.t.k].fly ? 62 : 0)) : 80;
+    const pos = v => ({x:s.x0 + (s.tx - s.x0) * v, y:sy(s.y0 + (s.ty - s.y0) * v) - z0 + (z0 - tall) * v - (s.k === 'jarum' ? 26 : s.k === 'lembing' ? 12 : s.k === 'api' ? 16 : 0) * Math.sin(v * 3.14)}), a = pos(q), b = pos(Math.max(0, q - .06)), L = Math.hypot(a.x - b.x, a.y - b.y) || 1, ux = (a.x - b.x) / L, uy = (a.y - b.y) / L;
+    if (s.k === 'jerit') { const an = Math.atan2(uy, ux); ctx.strokeStyle = dark ? '#3c0f3e' : '#8a5aa8'; for (let i = 0; i < 3; i++) { ctx.globalAlpha = .9 - i * .26; ctx.lineWidth = 2.6 - i * .5; ctx.beginPath(); ctx.arc(a.x - ux * (14 + i * 8), a.y - uy * (14 + i * 8), 14 + i * 1.5, an - .75, an + .75); ctx.stroke(); } ctx.globalAlpha = 1; }
+    else if (s.k === 'jarum') { ctx.strokeStyle = dark ? '#12050a' : '#2a2030'; ctx.lineWidth = 1.5; for (const d of [-4, 0, 4]) { ctx.beginPath(); ctx.moveTo(a.x - uy * d - ux * 13, a.y + ux * d - uy * 13); ctx.lineTo(a.x - uy * d, a.y + ux * d); ctx.stroke(); ctx.fillStyle = P.r; ctx.beginPath(); ctx.arc(a.x - uy * d - ux * 13, a.y + ux * d - uy * 13, 2, 0, 7); ctx.fill(); } }
+    else if (s.k === 'lembing') { ctx.strokeStyle = P.o; ctx.lineWidth = 4.6; ctx.beginPath(); ctx.moveTo(a.x - ux * 52, a.y - uy * 52); ctx.lineTo(a.x, a.y); ctx.stroke(); ctx.strokeStyle = P.l; ctx.lineWidth = 2.8; ctx.stroke(); ctx.fillStyle = P.m; ctx.strokeStyle = P.o; ctx.lineWidth = .9; ctx.beginPath(); ctx.moveTo(a.x + ux * 16, a.y + uy * 16); ctx.lineTo(a.x - uy * 4.5, a.y + ux * 4.5); ctx.lineTo(a.x + uy * 4.5, a.y - ux * 4.5); ctx.closePath(); ctx.fill(); ctx.stroke(); }
+    else if (s.k === 'mata') { ctx.fillStyle = P.v; ctx.beginPath(); ctx.ellipse(a.x, a.y, 10, 6.5, 0, 0, 7); ctx.fill(); ctx.fillStyle = P.e; ctx.beginPath(); ctx.arc(a.x, a.y, 4.4, 0, 7); ctx.fill(); ctx.fillStyle = P.o; ctx.beginPath(); ctx.ellipse(a.x + ux, a.y, 1.4, 3.8, 0, 0, 7); ctx.fill(); }
+    else { ctx.fillStyle = s.k === 'api' ? '#ff7a1a' : P.team[s.s][2]; ctx.beginPath(); ctx.arc(a.x, a.y, s.k === 'api' ? 8 : 5, 0, 7); ctx.fill(); ctx.fillStyle = '#fff0b0'; ctx.beginPath(); ctx.arc(a.x, a.y, s.k === 'api' ? 4 : 2.6, 0, 7); ctx.fill(); if (!paused && Math.random() < .6) fx(a.x, a.y, 1, s.k === 'api' ? '#ffb02f' : P.g, 16, 6); }
+  }
+  for (const p of parts) { const q = p.t / p.T; ctx.globalAlpha = 1 - q; if (p.ring) { ctx.strokeStyle = p.c; ctx.lineWidth = 5 * (1 - q) + 1; ctx.beginPath(); ctx.ellipse(p.x, p.y, p.ring * (.25 + q * .75), p.ring * (.25 + q * .75) * .6, 0, 0, 7); ctx.stroke(); } else if (p.line) { ctx.strokeStyle = p.c; ctx.lineWidth = 5 * (1 - q) + 1; ctx.beginPath(); ctx.moveTo(...p.line); ctx.quadraticCurveTo((p.line[0] + p.x) / 2, Math.min(p.line[1], p.y) - 40, p.x, p.y); ctx.stroke(); } else if (p.word) { ctx.fillStyle = p.c; ctx.font = '700 17px "Alegreya Sans",sans-serif'; ctx.textAlign = 'center'; ctx.fillText(p.word, p.x, p.y); } else { ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1 - q * .6), 0, 7); ctx.fill(); } }
+  ctx.globalAlpha = 1; fog(t, 1);
+  for (let i = 0; i < 12; i++) { const a = calm.matches ? i : t * .25 + i * 9.7, x = cx + Math.sin(a * 1.3 + i) * vw * .47, y = sy(30) - 60 - (i % 5) * 22 + Math.cos(a * 1.9) * 24, k = .5 + Math.sin(t * 2.4 + i * 4) * .5; ctx.globalAlpha = k * .9; ctx.fillStyle = dark ? '#fffbd0' : '#e2a400'; ctx.beginPath(); ctx.arc(x, y, 1.9, 0, 7); ctx.fill(); }   // fireflies
+  ctx.globalAlpha = 1; if (flash) { ctx.globalAlpha = (dark ? .3 : .16) * (1 - flash.t / flash.T); ctx.fillStyle = flash.c; ctx.fillRect(cam, 18, vw, vh); ctx.globalAlpha = 1; }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  if (vw < WORLD - 4) {                               // overview strip when the whole field does not fit
+    const w = W - 24, k = w / WORLD, y = H - 15; ctx.fillStyle = dark ? 'rgba(20,7,3,.78)' : 'rgba(38,19,13,.74)'; ctx.fillRect(10, y - 5, w + 4, 16);
+    for (const b of G.base) { ctx.fillStyle = P.team[b.s][1]; ctx.fillRect(12 + b.x * k - 4, y - 4, 8, 14); ctx.fillStyle = P.team[b.s][2]; ctx.fillRect(12 + b.x * k - 4, y + 10 - 14 * b.hp / b.m, 8, 14 * b.hp / b.m); }
+    for (const u of G.units) { ctx.fillStyle = P.team[u.s][2]; const r = U[u.k].r > 14 ? 4 : 2.4; ctx.fillRect(12 + u.x * k - r / 2, y + 3 - r / 2 + (u.y / DEPTH - .5) * 8, r, r); }
+    ctx.strokeStyle = '#ffe9b0'; ctx.lineWidth = 2; ctx.strokeRect(12 + cam * k, y - 5, vw * k, 16);
+  }
+}
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dt = Math.min(.1, (now - last) / 1000 || 0); last = now;
+  if (!document.hidden) { slowT = dt > .034 && seen > 90 ? slowT + dt : Math.max(0, slowT - dt * .5); if (slowT > 2) lite = true; if (seen < 50) { lite = false; slowT = 0; } }
+  const still = screen === 'menu' && calm.matches;
+  if (!paused && !still) {
+    clock += dt; acc += dt * (screen === 'play' && G.over < 0 ? speed : G.over >= 0 ? .5 : 1);
+    while (acc >= STEP) { for (const u of G.units) { u.px = u.x; u.py = u.y; } step(G); for (const u of G.units) if (u.px == null) { u.px = u.x; u.py = u.y; } acc -= STEP; digest(); }
+    for (const p of parts) { p.t += dt; p.x += (p.vx || 0) * dt; p.y += (p.vy || 0) * dt; if (!p.word && !p.ring) p.vy += 190 * dt; } parts = parts.filter(p => p.t < p.T);
+    for (const f of fallen) f.t += dt; fallen = fallen.filter(f => f.t < .55); shake *= .86; if (flash && (flash.t += dt) > flash.T) flash = null;
+    if (G.over >= 0) { const was = endT; endT += dt; if (screen === 'menu') { if (endT > 2.5) demo(); } else if (was < 2 && endT >= 2) finish(); }
+  }
+  const vw = W / Z, mx = Math.max(0, WORLD - vw);
+  if (camHold > 0) camHold -= dt; else if (mx) {
+    // a = my foremost figure, b = the nearest enemy; watch the clash, my march, or raiders that slipped past
+    let a = 130, b = WORLD - 130; for (const u of G.units) if (u.s) b = Math.min(b, u.x); else a = Math.max(a, u.x);
+    const duo = G.mode === 'dua', focus = G.over >= 0 ? G.base[1 - G.over].x : !duo && b < a - vw * .6 ? b + vw * .15 : !duo && b - a > vw * .7 ? a + vw * .12 : (a + b) / 2;
+    const want = Math.min(mx, Math.max(0, focus - vw / 2)); cam += (want - cam) * Math.min(1, dt * (2.2 + 3 * Math.abs(want - cam) / vw)); }
+  cam = Math.max(0, Math.min(mx, cam));
+  if (bg) draw(clock, Math.min(1, acc / STEP)); hud();
+}
+
+
+// ---------- HUD ----------
+const KEYS = [['Q', 'W', 'E', 'R', 'T', 'Y', 'A', 'S', 'D', 'F', 'G', 'H', 'Z', 'X', 'C', 'V'], ['U', 'I', 'O', 'P', '[', ']', 'J', 'K', 'L', ';', "'", '\\', 'N', 'M', ',', '.']];
+const CODES = [['KeyQ', 'KeyW', 'KeyE', 'KeyR', 'KeyT', 'KeyY', 'KeyA', 'KeyS', 'KeyD', 'KeyF', 'KeyG', 'KeyH', 'KeyZ', 'KeyX', 'KeyC', 'KeyV'], ['KeyU', 'KeyI', 'KeyO', 'KeyP', 'BracketLeft', 'BracketRight', 'KeyJ', 'KeyK', 'KeyL', 'Semicolon', 'Quote', 'Backslash', 'KeyN', 'KeyM', 'Comma', 'Period']];
+const COIN = '<svg class="coin" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="9"/><rect x="7" y="7" width="6" height="6"/></svg>';
+const UP = {lum:['Pesugihan', 'Menambah emas tiap detik.'], pan:['Tirakat', 'Serangan semua pasukan +12 persen, nyawa pasukan baru +8 persen.']};
+const mmss = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0'), num = n => String(n).replace('.', ',');
+const colsOf = n => Math.max(4, Math.ceil(n / 2)), slotKey = (i, n) => i < colsOf(n) ? i : 6 + i - colsOf(n);
+let pads = [], msgT = 0, keymap = [{}, {}];
+function buildPads() {
+  const two = mode === 'dua', who = two ? [0, 1] : [0]; keymap = [{}, {}];
+  $('#panel').className = two ? 'two' : 'one';
+  $('#panel').innerHTML = who.map(s => { const p = G.players[s], d = p.deck, n = d.length; d.forEach((k, i) => keymap[s][CODES[s][slotKey(i, n)]] = k); ['lum', 'pan', 'a0', 'a1'].forEach((a, i) => keymap[s][CODES[s][12 + i]] = a);
+    return `<section class="pad t${s}" data-s="${s}" aria-label="Pasukan ${TEAM[s]}"><div class="purse"><p class="gold">${COIN}<b>0</b><span>+0/dtk</span></p>
+    ${['lum', 'pan', 'a0', 'a1'].map((u, i) => `<button class="up ${i > 1 ? 'aji' : ''}" id="u${s}-${u}" data-a="${u}"><i></i><span class="nm">${UP[u] ? UP[u][0] : AJI[p.aj[i - 2]].s}</span><span class="pr"></span><kbd>${KEYS[s][12 + i]}</kbd></button>`).join('')}</div>
+    <div class="cards" style="--n:${colsOf(n)}">${d.map((k, i) => `<button class="card" id="c${s}-${k}" data-a="${k}" aria-label="${U[k].n}, jumlah ${size(U[k])}, harga ${U[k].cost} emas"><canvas data-k="${k}" data-s="${s}"></canvas><span class="nm">${U[k].n}</span><span class="pr">${COIN}${U[k].cost}<small>${size(U[k])}×</small></span><kbd>${KEYS[s][slotKey(i, n)]}</kbd><i></i></button>`).join('')}</div></section>`; }).join('');
+  pads = who.map(s => { const el = document.querySelector(`.pad[data-s="${s}"]`); return {p:G.players[s], gold:el.querySelector('.gold b'), rate:el.querySelector('.gold span'), btn:[...el.querySelectorAll('button')]}; });
+  document.querySelectorAll('.pad button').forEach(b => {
+    const s = +b.closest('.pad').dataset.s; b.addEventListener('click', () => act(s, b.dataset.a));
+    const tell = () => { if (msgT <= 0) info(s, b.dataset.a); }; b.addEventListener('pointerenter', e => e.pointerType === 'mouse' && tell()); b.addEventListener('focus', tell);
+  });
+  paintCards();
+}
+const tagName = {kecil:'gerombolan kecil', arwah:'arwah darat', jauh:'penyerang jauh', besar:'yang bertubuh besar', terbang:'yang terbang', pusaka:'gunungan'};
+const strong = k => [...Object.entries(U[k].vs).filter(e => e[1] >= 1.3).map(e => tagName[e[0]]), ...(U[k].dot ? [tagName.besar] : [])].join(', ');
+const ajiOf = (s, a) => G.players[s].aj[+a[1]];
+function info(s, a) { const d = U[a], j = !d && !UP[a] && AJI[ajiOf(s, a)]; $('#info').textContent = d ? `${d.n}: ${d.note}${strong(a) ? ' Unggul atas ' + strong(a) + '.' : ''}` : j ? `${j.n}: ${j.note}` : `${UP[a][0]}: ${UP[a][1]}`; }
+function say(s, T = 1.8) { $('#info').textContent = s; msgT = T; }
+function act(s, a) {
+  if (screen !== 'play' || paused || G.over >= 0) return; const p = G.players[s], aji = a === 'a0' || a === 'a1';
+  const r = aji ? cast(G, p, +a[1]) : UP[a] ? upgrade(G, p, a) : buy(G, p, a), b = document.getElementById((U[a] ? 'c' : 'u') + s + '-' + a);
+  if (r) { sfx('no'); say(r === 'emas' ? 'Emas belum cukup. Tunggu sebentar.' : r === 'penuh' ? 'Panggung penuh. Tunggu ada pasukan yang gugur.' : r === 'maks' ? 'Sudah tingkat tertinggi.' : r === 'sasaran' ? 'Belum ada lawan yang bisa dikenai.' : `${AJI[ajiOf(s, a)].n} siap dalam ${Math.ceil(p.cds[+a[1]] / G.mod.pcd)} detik.`); }
+  else if (b && b.animate && !calm.matches) b.animate([{transform:'translateY(3px) scale(.97)'}, {transform:'none'}], 160);
+}
+const TIPS = [[2.6, 'Kirim Pocong dulu sebagai garis depan. Ia bangkit sekali setelah roboh.'], [8, 'Lintasannya panjang. Geser panggung, gulir roda tetikus, atau ketuk peta kecil di bawah panggung untuk melihat ke depan.'], [20, 'Naikkan Pesugihan lebih awal supaya emasmu cepat bertambah.'], [28, 'Lihat siapa yang datang, lalu kirim penangkalnya. Kuntilanak menjangkau yang terbang.'], [44, 'Ajian sudah pulih? Simpan untuk saat barisan bertemu atau saat kamu terdesak.']];
+let tip = 0, lastPh = 0, hudT = 0;
+function hud() {
+  if (screen !== 'play') return; if (msgT > 0) msgT -= 1 / 60; if (performance.now() - hudT < 70) return; hudT = performance.now(); const night = G.mode === 'suntuk';
+  for (const b of G.base) { const el = $('#hp' + b.s), dawn = night && b.s, f = dawn ? Math.floor(Math.min(1, G.t / DAWN) * 100) : Math.ceil(b.hp / b.m * 100); el.style.setProperty('--p', f / 100); el.setAttribute('aria-valuenow', f); $('#hn' + b.s).textContent = f + '%'; }
+  $('#time').textContent = night ? jamOf(G.t) : mmss(G.t); const ph = pathetOf(G); $('#pathet').textContent = G.t > 480 && !night ? 'Tancep kayon' : PATHET[ph].n;
+  if (ph !== lastPh) { lastPh = ph; say(`${PATHET[ph].n} dimulai. Emas mengalir ${ph === 1 ? 'satu setengah' : 'lebih dari dua'} kali lebih deras.`, 4); if (snd.ac && snd.on) gong(snd.ac.currentTime, .5); }
+  if (tip < TIPS.length && G.t > TIPS[tip][0] && msgT <= 0) { if (mode !== 'dua' && (saved.games || 0) < 3) say(TIPS[tip][1], 5); tip++; }
+  for (const d of pads) {
+    const p = d.p; d.gold.textContent = Math.floor(p.gold); d.rate.textContent = '+' + num(income(G, p).toFixed(1)) + '/dtk';
+    for (const b of d.btn) {
+      const a = b.dataset.a, txt = s => { const q = b.children[2]; if (q.textContent !== s) q.textContent = s; }; let f;
+      if (a === 'a0' || a === 'a1') { const i = +a[1], cd = p.cds[i]; f = 1 - cd / AJI[p.aj[i]].cd; txt(cd > 0 ? Math.ceil(cd / G.mod.pcd) + ' dtk' : 'Siap'); }
+      else if (UP[a]) { const c = (a === 'lum' ? LUMBUNG : PANDAI)[p[a]]; f = c ? p.gold / c : 0; txt(c ? `Tk ${p[a]}, ${c}` : `Tk ${p[a]}, maks`); }
+      else f = p.gold / U[a].cost;
+      f = Math.max(0, Math.min(1, f)); b.style.setProperty('--p', f.toFixed(2)); b.classList.toggle('ok', f >= 1);
+    }
+  }
+}
+
+// ---------- Screens ----------
+const ICON = {pause:'<path d="M7 5h4v14H7zM14 5h4v14h-4z"/>', on:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8c2 2 2 6 0 8M18.500 5.500c4 4 4 9 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>', off:'<path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>', side:'<path d="M12 3a9 9 0 0 1 0 18z"/><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/>'};
+const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
+// Reward mark: a frangipani flower, up to three per story night
+const bunga = n => `<span class="fl" role="img" aria-label="${n} dari 3 kembang">${[0, 1, 2].map(i => `<svg viewBox="-12 -12 24 24" class="${i < n ? 'on' : ''}" aria-hidden="true">${[0, 72, 144, 216, 288].map(a => `<path d="M0 0C-5-3-5-10 0-11C5-10 5-3 0 0Z" transform="rotate(${a})"/>`).join('')}<circle r="2.6"/></svg>`).join('')}</span>`;
+const seg = (id, label, cur, list) => `<div class="seg" id="${id}" role="radiogroup" aria-label="${label}">${list.map(([v, l, x]) => `<button role="radio" aria-checked="${String(v) === String(cur)}" data-v="${v}"${x ? ' disabled' : ''}>${l}</button>`).join('')}</div>`;
+function bindSeg(id, fn) {
+  const bs = [...$(id).querySelectorAll('[role=radio]')], set1 = b => { bs.forEach(x => { x.setAttribute('aria-checked', x === b); x.tabIndex = x === b ? 0 : -1; }); fn(b.dataset.v); };
+  bs.forEach(b => { b.tabIndex = b.getAttribute('aria-checked') === 'true' ? 0 : -1; b.onclick = () => set1(b); b.onkeydown = e => { const d = {ArrowRight:1, ArrowLeft:-1}[e.key]; if (!d) return; const live = bs.filter(x => !x.disabled), q = live[(live.indexOf(b) + d + live.length) % live.length]; q.focus(); set1(q); e.preventDefault(); }; });
+}
+function demo() {
+  for (let n = 0; n < 12; n++) {
+    G = newGame({mode:'demo'}, seeded(4242 + Math.floor(Math.random() * 400) * 13)); const want = W > 600 ? 70 : 50;
+    for (let i = 0; i < 30 * 220 && G.over < 0; i++) { step(G); G.ev.length = 0; if (G.t > 50 && G.units.length >= want && G.base.every(b => b.hp > b.m * .3)) { let x0 = 0, x1 = WORLD; for (const u of G.units) if (u.s) x1 = Math.min(x1, u.x); else x0 = Math.max(x0, u.x); if (x1 - x0 < 30) break; } }
+    if (G.over < 0) break;
+  }
+  endT = 0; fallen = []; parts = []; flash = null; for (const u of G.units) { u.px = u.x; u.py = u.y; }
+}
+const repaint = () => { if (bg) { paintStage(); } };
+function menu(keep) {
+  screen = 'menu'; paused = false; document.body.className = 'menu'; if (!keep) demo(); const tn = tonight();
+  $('#panel').className = 'start'; $('#panel').innerHTML = `<div class="intro"><h1>Laga Klenik</h1><p class="lead">Dua kubu demit berebut satu panggung wayang. Susun pasukanmu, rapal ajian, dan bakar habis gunungan lawan.</p><p class="rec">${tn.malam ? 'Malam ini malam' : 'Hari ini'} ${tn.hari} ${PASARAN[tn.p].n}. ${PASARAN[tn.p].note}</p></div>
+    <div class="pick">${seg('rmode', 'Jenis laga', mode, Object.entries(MODES))}<div id="sub"></div>
+    <div class="go"><button class="main" id="play">Mulai</button><button class="sub" id="army">Susun pasukan</button><button class="sub" id="how">Kitab demit</button></div></div>`;
+  const body = () => {
+    const el = $('#sub');
+    if (mode === 'lakon') {
+      el.innerHTML = `<div class="strip" id="rlak" role="radiogroup" aria-label="Pilih lakon">${LAKON.map((q, i) => `<button role="radio" aria-checked="${i === lakon}" data-v="${i}"${open(i) ? '' : ' disabled'}><b>${i + 1}</b><canvas data-k="${q.unlock[0]}" data-s="1"></canvas><span>${open(i) ? q.n : 'Terkunci'}</span>${done[i] ? bunga(done[i]) : `<em>${open(i) ? 'Belum dimainkan' : 'Menangkan lakon ' + i}</em>`}</button>`).join('')}</div>`;
+      bindSeg('#rlak', v => { lakon = +v; repaint(); }); const cur = $('#rlak [aria-checked=true]'); if (cur) $('#rlak').scrollLeft = cur.offsetLeft - $('#rlak').offsetLeft - 60; paintCards();
+    } else {
+      el.innerHTML = `${mode === 'dua' ? '' : `<div class="row"><span>Lawan</span>${seg('rlevel', 'Tingkat lawan', level, Object.entries(LEVELS).map(([k, v]) => [k, v.n]))}</div>`}<div class="row"><span>Malam</span>${seg('rpas', 'Pasaran', pas, PASARAN.map((p, i) => [i, p.n]))}</div><div class="row"><span>Tempat</span>${seg('rtem', 'Tempat laga', tempat, Object.entries(TEMPAT))}</div><p class="hint" id="mhint"></p>`;
+      const best = saved.malam && saved.malam[level], hint = () => { $('#mhint').textContent = (mode === 'suntuk' ? `Bertahan sampai subuh, sekitar 8 menit.${best ? ` Terbaikmu: ${best >= DAWN ? 'selamat sampai subuh' : 'jam ' + jamOf(best)}.` : ''} ` : mode === 'dua' ? 'Satu papan ketik: kiri Q sampai H, kanan U sampai \\. ' : mode === 'tim' ? 'Kamu dan sekutu komputer melawan dua lawan. ' : '') + PASARAN[pas].note; };
+      if (mode !== 'dua') bindSeg('#rlevel', v => { level = v; store.set({level}); if (mode === 'suntuk') body(); }); bindSeg('#rpas', v => { pas = +v; hint(); repaint(); }); bindSeg('#rtem', v => { tempat = v; store.set({tempat}); repaint(); }); hint(); const ct = $('#rtem [aria-checked=true]'); if (ct) $('#rtem').scrollLeft = ct.offsetLeft - $('#rtem').offsetLeft - 60;
+    }
+  };
+  bindSeg('#rmode', v => { mode = v; store.set({mode}); body(); repaint(); }); body();
+  $('#play').onclick = () => mode === 'lakon' ? tale() : begin(); $('#how').onclick = () => kitab(); $('#army').onclick = () => susun();
+}
+function tale() {
+  wake(); const q = LAKON[lakon];
+  openOv(`<p class="no">Lakon ${lakon + 1} dari ${LAKON.length}</p><h2 id="dt">${q.n}</h2><p class="tale">${q.cerita}</p>${q.aturan ? `<p><b>Aturan malam ini.</b> ${q.aturan}</p>` : ''}
+    <h3>Yang menunggu di sana</h3><div class="faces">${q.deck.map(k => `<figure><canvas data-k="${k}" data-s="1"></canvas><figcaption>${U[k].n}</figcaption></figure>`).join('')}${q.boss ? `<figure class="bos"><canvas data-k="${q.boss.k}" data-s="1"></canvas><figcaption>${q.boss.n}</figcaption></figure>` : ''}</div>
+    <div class="col"><button class="main" id="go">Masuk panggung</button><button class="sub" id="arm">Susun pasukan</button><button class="sub" id="ok">Nanti dulu</button></div>`, '#go');
+  $('#go').onclick = begin; $('#arm').onclick = () => susun(tale); $('#ok').onclick = leave;
+}
+function begin() {
+  wake(); closeOv(); place = sceneNow(); G = newGame({mode, level, lakon, deck:myDeck(), aj, jim, mod:mode === 'lakon' ? null : PASARAN[pas].mod}); screen = 'play'; paused = false; endT = acc = tip = lastPh = msgT = tintA = 0; parts = []; fallen = []; flash = null; cam = 0; camHold = 0; document.body.className = 'play';
+  $('#tn0').textContent = mode === 'dua' ? 'Pemain 1' : mode === 'tim' ? 'Kubumu' : 'Kamu'; $('#tn1').textContent = mode === 'dua' ? 'Pemain 2' : mode === 'lakon' ? 'Penunggu' : mode === 'suntuk' ? 'Subuh' : 'Lawan'; $('#hp1').setAttribute('aria-label', mode === 'suntuk' ? 'Menuju subuh' : 'Gunungan biru'); document.body.classList.toggle('night', mode === 'suntuk');
+  buildPads(); say(mode === 'lakon' ? `${LAKON[lakon].n}. Kirim pasukan pertamamu.` : G.players[1].jim && mode !== 'dua' ? `Malam ${PASARAN[pas].n}. Lawan membawa jimat ${JIMAT[G.players[1].jim].n}.` : `Malam ${PASARAN[pas].n}. ${PASARAN[pas].note}`, 2.6); if (snd.ac && snd.on) { snd.beat = 0; gong(snd.ac.currentTime + .05, .5); } if (document.activeElement) document.activeElement.blur(); if (bg) rebuild();
+}
+let back = null;
+function openOv(html, first) { if ($('#ov').hidden) back = document.activeElement; $('#ov').innerHTML = `<div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dt">${html}</div>`; $('#ov').hidden = false; paintCards(); const f = $(first || '#ov button'); f && f.focus({preventScroll:true}); $('.sheet').scrollTop = 0; }
+function closeOv() { $('#ov').hidden = true; $('#ov').innerHTML = ''; }
+function leave() { closeOv(); if (screen === 'play' && paused) pause(); else if (back && back.isConnected) back.focus(); }
+const toMenu = () => { closeOv(); menu(); repaint(); };
+function toggles() { return `<button class="sub" data-do="speed">Kecepatan: ${speed}×</button><button class="sub" data-do="sound">Suara: ${snd.on ? 'nyala' : 'mati'}</button><button class="sub" data-do="side">Pindah ke ${dark ? 'sisi dalang (terang)' : 'sisi bayangan (gelap)'}</button>`; }
+function pause() { if (screen !== 'play' || G.over >= 0) return; paused = true; openOv(`<h2 id="dt">Laga dijeda</h2><div class="col"><button class="main" id="res">Lanjutkan</button>${toggles()}<button class="sub" id="hlp">Kitab demit</button><button class="sub" id="again">Ulangi laga</button><button class="sub" id="quit">Kembali ke menu</button></div>`, '#res'); $('#res').onclick = resume; $('#hlp').onclick = () => kitab('demit'); $('#again').onclick = begin; $('#quit').onclick = toMenu; }
+function resume() { paused = false; closeOv(); wake(); }
+function kitab(tab = 'main') {
+  const list = {main:`<ul><li>Emas bertambah terus. Pakai untuk mengirim demit; mereka maju dan bertarung sendiri.</li><li>Laga selesai saat salah satu gunungan habis terbakar. Gunungan bisa menembak, jadi jangan maju sendirian.</li><li>Pesugihan menambah emas. Tirakat menguatkan pasukan. Dua ajian pilihanmu gratis, tetapi perlu waktu untuk pulih. Satu jimat memberi berkah sepanjang laga.</li><li>Tiap laga punya tiga babak seperti pertunjukan wayang: Pathet Nem, Sanga (2:00), dan Manyura (4:20). Emas makin deras di tiap babak. Lewat 8:00, gunungan makin mudah roboh.</li><li><b>Lakon</b> berisi 12 malam. Tiap kemenangan membuka dua demit baru. Sisa gununganmu menentukan jumlah kembang: tiga kembang butuh 70 persen.</li><li><b>Semalam suntuk</b>: bertahan dari jam 18.00 sampai subuh. Gunungan lawan selalu menyala lagi, dan tiap jam datang gelombang baru.</li><li>Papan ketik: Q sampai Y dan A sampai H untuk pasukan, Z X C V untuk peningkatan dan ajian, Esc untuk jeda. Lintasannya panjang: geser panggung, gulir roda tetikus, tekan panah kiri dan kanan, atau ketuk peta kecil di bawah panggung untuk melihat bagian lain. Home dan End melompat ke gununganmu dan gunungan lawan.</li></ul>`,
+    demit:`<div class="list">${KINDS.map(k => { const d = U[k]; return `<article><canvas data-k="${k}" data-s="0"></canvas><div><h4>${d.n}</h4><p class="from">${d.asal}</p><p>${d.lore}</p><p><b>${d.note}</b></p><p class="st">${d.cost} emas, ${size(d)} sosok. Nyawa ${d.hp}.${d.dmg ? ` ${d.heal ? 'Pulih' : 'Serang'} ${num(d.dmg)}.` : ''}${strong(k) ? ' Unggul atas ' + strong(k) + '.' : ''}</p></div></article>`; }).join('')}</div><p class="foot">Kisah singkat di atas dirangkum dari cerita rakyat; tiap daerah punya versinya sendiri. Kemampuan di game adalah rekaan.</p>`,
+    malam:`<h3>Sepuluh ajian</h3><dl>${Object.values(AJI).map(a => `<dt>${a.n}</dt><dd>${a.note} Pulih ${a.cd} detik.</dd>`).join('')}</dl><h3>Delapan jimat</h3><dl>${Object.values(JIMAT).map(a => `<dt>${a.n}</dt><dd>${a.note}</dd>`).join('')}</dl><h3>Lima malam pasaran</h3><dl>${PASARAN.map(p => `<dt>${p.n}</dt><dd>${p.note} Arahnya ${p.arah}.</dd>`).join('')}</dl><p class="foot">Pasaran dihitung dari tanggal di perangkatmu, dan hari Jawa berganti saat matahari terbenam. Pengaruh ajian, jimat, dan pasaran di laga adalah rekaan.</p>`}[tab];
+  openOv(`<h2 id="dt">Kitab demit</h2>${seg('rkit', 'Bagian kitab', tab, [['main', 'Cara main'], ['demit', 'Demit'], ['malam', 'Ajian, jimat, malam']])}${list}<div class="col"><button class="main" id="ok">Tutup</button></div>`, '#rkit [aria-checked=true]');
+  bindSeg('#rkit', v => kitab(v)); $('#ok').onclick = leave;
+}
+function susun(then) {
+  const story = mode === 'lakon', own = story ? owned() : KINDS, pickd = new Set(myDeck()), max = Math.min(12, own.length); let pair = aj.slice(), charm = jim;
+  const tok = k => { const has = own.includes(k); return `<button class="tok" data-k2="${k}" aria-pressed="${pickd.has(k)}"${has ? '' : ' disabled'} title="${U[k].note}"><canvas data-k="${k}" data-s="0"></canvas><span class="nm">${U[k].n}</span><span class="pr">${has ? U[k].cost + ' emas' : 'Lakon ' + (LAKON.findIndex(q => q.unlock.includes(k)) + 1)}</span></button>`; };
+  const tier = (n, lo, hi) => `<h3>${n}</h3><div class="pool">${KINDS.filter(k => U[k].cost >= lo && U[k].cost < hi).map(tok).join('')}</div>`;
+  openOv(`<h2 id="dt">Susun pasukan</h2><p>Pakai susunan siap jadi, atau racik sendiri di bawahnya.</p><div class="chips">${Object.entries(PRESET).map(([k, p]) => `<button class="chip" data-p="${k}">${p.n}</button>`).join('')}<button class="chip" id="acak">Acak</button></div>
+    ${tier('Murah', 0, 80)}${tier('Menengah', 80, 180)}${tier('Besar', 180, 999)}
+    <h3>Dua ajian</h3><div class="spells">${Object.entries(AJI).map(([k, a]) => `<button class="tok sp" data-j="${k}"><span class="nm">${a.n}</span><span>${a.note}</span></button>`).join('')}</div>
+    <h3>Satu jimat</h3><div class="spells">${Object.entries(JIMAT).map(([k, a]) => `<button class="tok sp" data-m="${k}"><span class="nm">${a.n}</span><span>${a.note}</span></button>`).join('')}</div>
+    <div class="dock"><p id="cnt" role="status"></p><button class="main" id="ok">Simpan</button></div>`, '#ok');
+  const press = (a, f) => document.querySelectorAll(`[data-${a}]`).forEach(b => b.setAttribute('aria-pressed', f(b.getAttribute('data-' + a))));
+  const show = m => { $('#cnt').textContent = m || `${pickd.size} dari ${max} demit. ${pair.map(x => AJI[x].n).join(' dan ')}, jimat ${JIMAT[charm].n}.`; press('k2', k => pickd.has(k)); press('j', k => pair.includes(k)); press('m', k => k === charm); };
+  const fill = d => { const L = [...d.filter(k => own.includes(k)), ...basic(own)]; pickd.clear(); for (const k of L) if (pickd.size < max) pickd.add(k); };
+  document.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { const p = PRESET[b.dataset.p]; fill(p.d); pair = p.a.slice(); charm = p.j; show(); });
+  document.querySelectorAll('[data-k2]').forEach(b => b.onclick = () => { const k = b.dataset.k2; if (pickd.has(k)) { if (pickd.size <= 4) return show('Sisakan paling sedikit empat demit.'); pickd.delete(k); show(`${pickd.size} dari ${max} demit. ${U[k].n} keluar.`); } else if (pickd.size >= max) show('Sudah penuh. Keluarkan satu dulu, lalu pilih penggantinya.'); else { pickd.add(k); show(`${pickd.size} dari ${max} demit. ${U[k].n}: ${U[k].note}`); } });
+  document.querySelectorAll('[data-j]').forEach(b => b.onclick = () => { const k = b.dataset.j; if (!pair.includes(k)) pair = [pair[1], k]; show(); });
+  document.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { charm = b.dataset.m; show(); });
+  $('#acak').onclick = () => { fill(story ? own.slice().sort(() => Math.random() - .5) : randomDeck(Math.random)); pair = randomAji(Math.random); charm = randomJimat(Math.random); show(); };
+  $('#ok').onclick = () => { const d = byCost([...pickd]); aj = pair; jim = charm; if (story) cdeck = d; else deck = d; store.set({...(story ? {cdeck} : {deck}), aj, jim}); if (typeof then === 'function') then(); else leave(); }; show();
+}
+function finish() {
+  const win = G.over, solo = mode !== 'dua', me = win === 0, left = G.base[0].hp / G.base[0].m, sum = (s, f) => Math.round(G.players.filter(p => p.s === s).reduce((n, p) => n + p[f], 0)); let extra = '', title = solo ? (me ? 'Kamu menang' : 'Gununganmu roboh') : 'Pemain ' + (win + 1) + ' menang', line = solo && !me ? 'Lihat siapa yang paling merepotkan, lalu siapkan penangkalnya.' : 'Kayon ditancapkan, pertunjukan selesai.', next = false;
+  if (solo) { saved.games = (saved.games || 0) + 1; if (me) saved.wins = (saved.wins || 0) + 1; store.set({games:saved.games, wins:saved.wins || 0}); }
+  if (mode === 'suntuk') { const m = saved.malam = {...(saved.malam || {})}; m[level] = Math.max(m[level] || 0, Math.min(DAWN, G.t)); store.set({malam:m}); title = me ? 'Selamat sampai subuh' : `Roboh jam ${jamOf(G.t)}`; line = me ? `Ayam berkokok dan semua demit bubar. Gunungan lawan sempat kamu robohkan ${G.flares || 0} kali.` : 'Subuh belum datang. Coba lagi dengan susunan lain.'; }
+  if (mode === 'lakon' && me) {
+    const n = left >= .7 ? 3 : left >= .35 ? 2 : 1, q = LAKON[lakon], fresh = !done[lakon]; done[lakon] = Math.max(done[lakon] || 0, n); if (fresh) for (const k of q.unlock) if (!cdeck.includes(k) && cdeck.length < 12) cdeck = byCost([...cdeck, k]); store.set({done, cdeck}); next = lakon < LAKON.length - 1;
+    title = lakon === LAKON.length - 1 ? 'Lakon tamat' : 'Penunggu menyerah'; line = lakon === LAKON.length - 1 ? 'Kawah kembali sunyi. Semua janji sudah dilunasi.' : `${q.n} aman sampai malam berikutnya.`;
+    extra = `<div class="won">${bunga(n)}${fresh ? q.unlock.map(k => `<figure><canvas data-k="${k}" data-s="0"></canvas><figcaption><b>${U[k].n} ikut denganmu.</b> ${U[k].note}</figcaption></figure>`).join('') : ''}</div>`;
+  }
+  sfx(!solo || me ? 'win' : 'lose');
+  openOv(`<h2 id="dt">${title}</h2><p>${line} Laga berlangsung ${mmss(G.t)}.</p>${extra}
+    <table><thead><tr><th></th><th>${$('#tn0').textContent}</th><th>${mode === 'suntuk' ? 'Lawan' : $('#tn1').textContent}</th></tr></thead><tbody>${[['Sosok dikirim', 'sent'], ['Lawan gugur', 'kills'], ['Emas untuk pasukan', 'spent'], ['Emas hasil curian', 'stolen']].map(([l, f]) => `<tr><td>${l}</td><td>${sum(0, f)}</td><td>${sum(1, f)}</td></tr>`).join('')}</tbody></table>
+    <div class="col">${next ? '<button class="main" id="next">Lakon berikutnya</button>' : ''}<button class="${next ? 'sub' : 'main'}" id="again">Main lagi</button><button class="sub" id="arm">Susun pasukan</button><button class="sub" id="quit">Kembali ke menu</button></div>`, next ? '#next' : '#again');
+  $('#again').onclick = begin; $('#quit').onclick = toMenu; $('#arm').onclick = () => { toMenu(); susun(mode === 'lakon' ? tale : 0); }; if (next) $('#next').onclick = () => { lakon++; toMenu(); tale(); };
+}
+function setBtns() { $('#bspeed').textContent = speed + '×'; $('#bsound').innerHTML = svg(snd.on ? 'on' : 'off'); $('#bsound').setAttribute('aria-label', snd.on ? 'Matikan suara' : 'Nyalakan suara'); $('#bside').setAttribute('aria-label', dark ? 'Pindah ke sisi dalang, terang' : 'Pindah ke sisi bayangan, gelap'); }
+const DO = {
+  speed() { speed = speed === 1 ? 2 : 1; }, sound() { snd.on = !snd.on; store.set({sound:snd.on}); if (snd.on) wake(); else if (snd.ac) snd.ac.suspend().catch(() => {}); },
+  side() { root.dataset.side = dark ? 'dalang' : 'bayangan'; rebuild(); }
+};
+document.addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (!b) return; DO[b.dataset.do](); setBtns(); if (b.closest('.sheet')) { const k = b.dataset.do; pause(); const q = $(`.sheet [data-do="${k}"]`); q && q.focus(); } });
+$('#bpause').innerHTML = svg('pause'); $('#bside').innerHTML = svg('side'); $('#bpause').onclick = pause;
+addEventListener('keydown', e => {
+  if (e.ctrlKey || e.metaKey || e.altKey) return; const shown = !$('#ov').hidden;
+  if (e.key === 'Escape') { if (shown) { if ($('#ok')) leave(); else if (paused) resume(); } else pause(); e.preventDefault(); return; }
+  if (shown) { if (e.key === 'Tab') { const f = [...$('#ov').querySelectorAll('button:not([disabled]):not([tabindex="-1"])')], a = f[0], z = f[f.length - 1]; if (e.shiftKey && document.activeElement === a) { z.focus(); e.preventDefault(); } else if (!e.shiftKey && document.activeElement === z) { a.focus(); e.preventDefault(); } } return; }
+  if (screen !== 'play' || e.repeat) return;
+  for (const s of mode === 'dua' ? [0, 1] : [0]) { const a = keymap[s][e.code]; if (a) { act(s, a); e.preventDefault(); } }
+});
+let drag = null;
+const pan = dx => { cam = Math.max(0, Math.min(WORLD - W / Z, cam + dx)); camHold = 4; };
+cv.addEventListener('wheel', e => { if (!G) return; const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; pan(d * (e.deltaMode ? 30 : 1) / Z); e.preventDefault(); }, {passive:false});
+addEventListener('keydown', e => { if (!$('#ov').hidden || e.ctrlKey || e.metaKey || e.altKey || !G) return; const vw = W / Z, k = {ArrowLeft:-vw * .4, ArrowRight:vw * .4, Home:-WORLD, End:WORLD}[e.key]; if (k) { pan(k); e.preventDefault(); } });
+cv.addEventListener('pointerdown', e => { const y = e.offsetY; if (W / Z >= WORLD - 4) return; if (y > H - 28) { cam = Math.max(0, Math.min(WORLD - W / Z, (e.offsetX - 12) / (W - 24) * WORLD - W / Z / 2)); camHold = 4; drag = {mini:1}; } else drag = {x:e.clientX, c:cam}; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => { if (!drag) return; if (drag.mini) cam = Math.max(0, Math.min(WORLD - W / Z, (e.offsetX - 12) / (W - 24) * WORLD - W / Z / 2)); else cam = Math.max(0, Math.min(WORLD - W / Z, drag.c - (e.clientX - drag.x) / Z)); camHold = 4; });
+for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, () => drag = null);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if ($('#ov').hidden) pause(); if (snd.ac) snd.ac.suspend().catch(() => {}); } else if (snd.on && snd.ac) wake(); });
+let rz; const sizer = new ResizeObserver(() => { clearTimeout(rz); rz = setTimeout(rebuild, bg ? 80 : 0); }); sizer.observe(cv.parentElement);
+const themer = new MutationObserver(() => { if (themeDark() !== dark) { rebuild(); setBtns(); } }); themer.observe(root, {attributes:true, attributeFilter:['data-theme']});
+darkMq.addEventListener('change', () => { rebuild(); setBtns(); });
+
+// ---------- Boot; keep a running match across a page refresh by the host ----------
+const hot = window.claude && window.claude.hot;
+function boot(s) {
+  if (s && s.v === 3 && s.G && s.G.units && s.screen === 'play' && s.G.over < 0 && MODES[s.mode]) {
+    mode = s.mode; level = s.level; lakon = s.lakon; pas = s.pas; begin(); Object.assign(G, s.G, {shots:[], ev:[], rnd:Math.random}); for (const u of G.units) { u.t = null; u.px = u.x; u.py = u.y; } buildPads(); lastPh = pathetOf(G); tip = TIPS.length; rebuild(); pause();
+  } else { menu(); rebuild(); }
+  setBtns(); requestAnimationFrame(frame);
+}
+try { if (hot && hot.snapshot) hot.snapshot(() => { const {units, shots, ev, rnd, ...rest} = G; return {v:3, screen, mode, level, lakon, pas, G:{...rest, units:units.map(u => ({...u, t:null}))}}; }); } catch {}
+if (hot && hot.ready) hot.ready(boot); else boot(hot && hot.data);
+
+}
+</script>
+</body>
+</html>
